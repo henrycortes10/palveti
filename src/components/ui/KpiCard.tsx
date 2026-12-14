@@ -2,19 +2,46 @@ import type { LucideIcon } from "lucide-react";
 
 type KpiVariant = "vinotinto" | "emerald" | "amber" | "cyan" | "violet" | "rose";
 
-const GRADIENT_STYLES: Record<KpiVariant, string> = {
-  vinotinto:
-    "from-vinotinto-900 via-vinotinto-800 to-rose-700 shadow-vinotinto-900/25 dark:from-vinotinto-800 dark:via-rose-700 dark:to-cyber-pink",
-  emerald:
-    "from-emerald-700 via-emerald-600 to-teal-500 shadow-emerald-700/25 dark:from-emerald-600 dark:via-teal-500 dark:to-cyan-500",
-  amber:
-    "from-amber-600 via-orange-500 to-amber-500 shadow-amber-600/25 dark:from-amber-500 dark:via-orange-500 dark:to-rose-500",
-  cyan:
-    "from-sky-700 via-cyan-600 to-blue-600 shadow-sky-700/25 dark:from-cyan-600 dark:via-sky-500 dark:to-indigo-600",
-  violet:
-    "from-violet-700 via-purple-600 to-fuchsia-600 shadow-violet-700/25 dark:from-violet-600 dark:via-fuchsia-600 dark:to-pink-500",
-  rose:
-    "from-rose-700 via-red-600 to-orange-600 shadow-rose-700/25 dark:from-rose-600 dark:via-pink-600 dark:to-orange-500",
+const ACCENT_STYLES: Record<
+  KpiVariant,
+  { bar: string; iconBg: string; iconText: string; badge: string }
+> = {
+  vinotinto: {
+    bar: "bg-terracotta-600 dark:bg-obsidian-terracotta",
+    iconBg: "bg-terracotta-100/90 dark:bg-terracotta-950/80",
+    iconText: "text-terracotta-700 dark:text-terracotta-300",
+    badge: "text-terracotta-800 dark:text-terracotta-300",
+  },
+  emerald: {
+    bar: "bg-emerald-600 dark:bg-emerald-400",
+    iconBg: "bg-emerald-100/80 dark:bg-emerald-950/70",
+    iconText: "text-emerald-700 dark:text-emerald-300",
+    badge: "text-emerald-800 dark:text-emerald-300",
+  },
+  amber: {
+    bar: "bg-amber-500 dark:bg-obsidian-amber",
+    iconBg: "bg-amber-100/80 dark:bg-amber-950/70",
+    iconText: "text-amber-700 dark:text-amber-300",
+    badge: "text-amber-800 dark:text-amber-300",
+  },
+  cyan: {
+    bar: "bg-sky-600 dark:bg-sky-400",
+    iconBg: "bg-sky-100/80 dark:bg-sky-950/70",
+    iconText: "text-sky-700 dark:text-sky-300",
+    badge: "text-sky-800 dark:text-sky-300",
+  },
+  violet: {
+    bar: "bg-indigo-600 dark:bg-indigo-400",
+    iconBg: "bg-indigo-100/80 dark:bg-indigo-950/70",
+    iconText: "text-indigo-700 dark:text-indigo-300",
+    badge: "text-indigo-800 dark:text-indigo-300",
+  },
+  rose: {
+    bar: "bg-rose-600 dark:bg-rose-400",
+    iconBg: "bg-rose-100/80 dark:bg-rose-950/70",
+    iconText: "text-rose-700 dark:text-rose-300",
+    badge: "text-rose-800 dark:text-rose-300",
+  },
 };
 
 interface KpiCardProps {
@@ -32,27 +59,36 @@ export function KpiCard({
   icon: Icon,
   variant = "vinotinto",
 }: KpiCardProps) {
+  const accent = ACCENT_STYLES[variant];
+
   return (
-    <div
-      className={`relative overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-white shadow-lg transition hover:-translate-y-0.5 ${GRADIENT_STYLES[variant]}`}
-    >
-      <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/15 blur-xl" />
+    <div className="app-card group relative overflow-hidden p-5 transition duration-200 hover:-translate-y-0.5 hover:border-stone-300 dark:hover:border-obsidian-amber/35">
+      <div className={`absolute inset-x-0 top-0 h-1 ${accent.bar}`} />
+
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/85">
+          <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-stone-500 dark:text-stone-400">
             {title}
           </p>
-          <p className="mt-2 truncate text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <p className="font-editorial mt-2.5 truncate text-2xl font-bold tracking-tight text-stone-900 tabular-nums dark:text-stone-50 sm:text-[1.85rem]">
             {value}
           </p>
-          {subtitle && (
-            <p className="mt-1.5 text-xs font-medium text-white/85">{subtitle}</p>
-          )}
         </div>
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
-          <Icon className="h-6 w-6 text-white" />
+
+        <div
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${accent.iconBg} ${accent.iconText}`}
+        >
+          <Icon className="h-5 w-5" />
         </div>
       </div>
+
+      {subtitle && (
+        <div className="mt-3.5 border-t border-stone-200/70 pt-2.5 dark:border-obsidian-border/80">
+          <p className={`truncate text-xs font-semibold ${accent.badge}`}>
+            {subtitle}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

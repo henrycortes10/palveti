@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Wheat } from "lucide-react";
 
 interface SmartTableProps {
   children: React.ReactNode;
@@ -11,10 +11,10 @@ interface SmartTableProps {
 }
 
 /**
- * Tabla reutilizable con:
+ * Tabla reutilizable PALVETI v2 con:
  * - Barra de scroll horizontal superior sincronizada + flechas ← / →
  * - Altura máxima max-h-[70vh]
- * - Encabezados fijos (sticky thead)
+ * - Encabezados fijos (sticky thead) en estilo editorial limpio
  */
 export function SmartTable({
   children,
@@ -72,7 +72,10 @@ export function SmartTable({
   if (isEmpty) {
     return (
       <div className="app-card flex flex-col items-center justify-center px-6 py-14 text-center">
-        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-linen-200 text-terracotta-700 dark:bg-obsidian-elevated dark:text-obsidian-amber">
+          <Wheat className="h-5 w-5" />
+        </span>
+        <p className="text-sm font-medium text-stone-500 dark:text-stone-400">
           {emptyMessage}
         </p>
       </div>
@@ -82,12 +85,12 @@ export function SmartTable({
   return (
     <div className="app-card overflow-hidden">
       {/* Barra superior sincronizada con flechas ← / → */}
-      <div className="no-print flex items-center gap-2 border-b border-slate-200 bg-slate-50/90 px-3 py-2 dark:border-cyber-border dark:bg-cyber-surface/90">
+      <div className="no-print flex items-center gap-2 border-b border-stone-200/80 bg-linen-100/80 px-3 py-2 dark:border-obsidian-border dark:bg-obsidian-surface/90">
         <button
           type="button"
           onClick={() => scrollByAmount(-260)}
           aria-label="Desplazar tabla a la izquierda"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:border-vinotinto-700 hover:text-vinotinto-800 dark:border-cyber-border dark:bg-cyber-card dark:text-slate-200 dark:hover:border-cyber-cyan dark:hover:text-cyber-cyan"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-300/90 bg-white text-stone-600 transition hover:border-terracotta-500 hover:text-terracotta-700 dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-300 dark:hover:border-obsidian-amber dark:hover:text-obsidian-amber"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -104,7 +107,7 @@ export function SmartTable({
           type="button"
           onClick={() => scrollByAmount(260)}
           aria-label="Desplazar tabla a la derecha"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:border-vinotinto-700 hover:text-vinotinto-800 dark:border-cyber-border dark:bg-cyber-card dark:text-slate-200 dark:hover:border-cyber-cyan dark:hover:text-cyber-cyan"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-300/90 bg-white text-stone-600 transition hover:border-terracotta-500 hover:text-terracotta-700 dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-300 dark:hover:border-obsidian-amber dark:hover:text-obsidian-amber"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -117,7 +120,7 @@ export function SmartTable({
         className="max-h-[70vh] overflow-auto"
       >
         <table
-          className={`w-full border-collapse text-left text-sm ${minWidthClass} [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-slate-100 [&_thead]:text-xs [&_thead]:font-bold [&_thead]:uppercase [&_thead]:tracking-wider [&_thead]:text-slate-700 dark:[&_thead]:bg-[#141c31] dark:[&_thead]:text-slate-200 [&_th]:border-b [&_th]:border-slate-200 [&_th]:px-4 [&_th]:py-3.5 dark:[&_th]:border-cyber-border [&_td]:border-b [&_td]:border-slate-100 [&_td]:px-4 [&_td]:py-3.5 dark:[&_td]:border-slate-800/80 [&_tbody_tr:hover]:bg-vinotinto-50/40 dark:[&_tbody_tr:hover]:bg-cyber-pink/10`}
+          className={`w-full border-collapse text-left text-sm ${minWidthClass} [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-linen-100/95 [&_thead]:text-[11px] [&_thead]:font-bold [&_thead]:uppercase [&_thead]:tracking-[0.08em] [&_thead]:text-stone-600 dark:[&_thead]:bg-[#1b1613] dark:[&_thead]:text-stone-300 [&_th]:border-b [&_th]:border-stone-200 [&_th]:px-4 [&_th]:py-3.5 dark:[&_th]:border-obsidian-border [&_td]:border-b [&_td]:border-stone-100/90 [&_td]:px-4 [&_td]:py-3.5 dark:[&_td]:border-obsidian-border/50 [&_tbody_tr:hover]:bg-terracotta-50/45 dark:[&_tbody_tr:hover]:bg-obsidian-amber/5`}
         >
           {children}
         </table>

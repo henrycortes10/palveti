@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun, Sparkles } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/layout/ThemeProvider";
 
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
@@ -11,24 +11,20 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     <button
       type="button"
       onClick={toggleTheme}
-      title={isDark ? "Cambiar a Modo Claro Vinotinto" : "Cambiar a Modo Oscuro Cyber-Neón"}
-      className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm transition hover:border-vinotinto-700 hover:bg-vinotinto-50 dark:border-cyber-pink/40 dark:bg-cyber-card dark:text-slate-100 dark:shadow-neon-wine dark:hover:border-cyber-cyan"
+      title={isDark ? "Cambiar a Trigo & Terracota (Claro)" : "Cambiar a Horno Nocturno (Oscuro)"}
+      className="inline-flex items-center gap-2 rounded-full border border-stone-300/90 bg-[#fffdf9] px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm transition hover:border-terracotta-400 hover:bg-terracotta-50/70 hover:text-terracotta-900 dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-200 dark:hover:border-obsidian-amber/60 dark:hover:text-amber-300"
     >
-      {isDark ? (
-        <>
-          <Sun className="h-4 w-4 text-amber-400" />
-          {!compact && <span>Claro Vinotinto</span>}
-        </>
-      ) : (
-        <>
-          <Moon className="h-4 w-4 text-vinotinto-800" />
-          {!compact && (
-            <span className="inline-flex items-center gap-1">
-              Oscuro Neón
-              <Sparkles className="h-3.5 w-3.5 text-vinotinto-600" />
-            </span>
-          )}
-        </>
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-stone-100 dark:bg-obsidian-elevated">
+        {isDark ? (
+          <Sun className="h-3.5 w-3.5 text-amber-400" />
+        ) : (
+          <Moon className="h-3.5 w-3.5 text-terracotta-700" />
+        )}
+      </span>
+      {!compact && (
+        <span className="hidden sm:inline">
+          {isDark ? "Modo Trigo" : "Horno Nocturno"}
+        </span>
       )}
     </button>
   );

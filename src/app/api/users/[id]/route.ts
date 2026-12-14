@@ -29,17 +29,55 @@ export async function PATCH(
       );
     }
 
+    if (
+      id === auth.session.userId &&
+      parsed.data.role !== undefined &&
+      parsed.data.role !== "ADMIN"
+    ) {
+      return NextResponse.json(
+        { error: "No puedes cambiar tu propio rol de administrador." },
+        { status: 400 }
+      );
+    }
+
+    const existing = await prisma.user.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Usuario no encontrado." },
+        { status: 404 }
+      );
+    }
+
     const updateData: {
       name?: string;
+      email?: string;
       role?: "ADMIN" | "BAKER" | "VIEWER";
       isActive?: boolean;
       passwordHash?: string;
     } = {};
 
     if (parsed.data.name !== undefined) updateData.name = parsed.data.name;
+    if (parsed.data.email !== undefined) {
+      const normalizedEmail = parsed.data.email.toLowerCase();
+      if (normalizedEmail !== existing.email) {
+        const emailTaken = await prisma.user.findUnique({
+          where: { email: normalizedEmail },
+        });
+        if (emailTaken && emailTaken.id !== id) {
+          return NextResponse.json(
+            { error: "Ya existe otro usuario registrado con ese correo electrónico." },
+            { status: 409 }
+          );
+        }
+      }
+      updateData.email = normalizedEmail;
+    }
     if (parsed.data.role !== undefined) updateData.role = parsed.data.role;
     if (parsed.data.isActive !== undefined) updateData.isActive = parsed.data.isActive;
-    if (parsed.data.password && parsed.data.password.length >= 8) {
+    const changedPassword = Boolean(
+      parsed.data.password && parsed.data.password.length >= 8
+    );
+    if (changedPassword && parsed.data.password) {
       updateData.passwordHash = await hashPassword(parsed.data.password);
     }
 
@@ -62,7 +100,7 @@ export async function PATCH(
       action: "UPDATE",
       entity: "User",
       entityId: updated.id,
-      summary: `Actualizó usuario ${updated.name} (Rol: ${updated.role}, Activo: ${updated.isActive ? "Sí" : "No"})`,
+      summary: `Actualizó usuario ${updated.name} (${updated.email}, Rol: ${updated.role}, Activo: ${updated.isActive ? "Sí" : "No"}${changedPassword ? ", Contraseña actualizada" : ""})`,
       ipAddress: getClientIp(request),
     });
 

@@ -3,6 +3,7 @@ import {
   ingredientCreateSchema,
   orderCreateSchema,
   recipeCreateSchema,
+  userUpdateSchema,
 } from "@/lib/validations";
 
 describe("Validaciones Zod de PALVETI", () => {
@@ -53,5 +54,22 @@ describe("Validaciones Zod de PALVETI", () => {
     });
 
     expect(parsed.success).toBe(true);
+  });
+
+  it("permite editar usuario con correo, rol y contraseña opcional", () => {
+    const withoutPassword = userUpdateSchema.safeParse({
+      name: "María Panadera",
+      email: "maria@palveti.co",
+      role: "BAKER",
+      isActive: true,
+      password: "",
+    });
+    expect(withoutPassword.success).toBe(true);
+
+    const shortPassword = userUpdateSchema.safeParse({
+      name: "María Panadera",
+      password: "123",
+    });
+    expect(shortPassword.success).toBe(false);
   });
 });

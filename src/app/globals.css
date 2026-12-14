@@ -8,75 +8,103 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200;
+    background-color: #f7f3ec;
+    background-image:
+      radial-gradient(ellipse 65% 45% at 0% 0%, rgba(180, 74, 45, 0.065), transparent 55%),
+      radial-gradient(ellipse 55% 40% at 100% 0%, rgba(201, 138, 46, 0.075), transparent 50%);
+    background-attachment: fixed;
+    @apply text-stone-900 antialiased transition-colors duration-200 selection:bg-terracotta-200 selection:text-terracotta-950;
+  }
+
+  h1,
+  h2 {
+    letter-spacing: -0.02em;
   }
 }
 
 /* =====================================================================
-   MODO OSCURO CYBER-NEÓN (estrictamente encapsulado en @media screen
+   MODO OSCURO "HORNO NOCTURNO" (Obsidiana & Ámbar — encapsulado en screen
    para que NUNCA afecte la impresión PDF en hoja blanca)
    ===================================================================== */
 @media screen {
   html.dark body {
-    background-color: #070912;
+    background-color: #0e0c0b;
     background-image:
-      radial-gradient(ellipse 60% 45% at 12% 8%, rgba(255, 46, 136, 0.14), transparent 60%),
-      radial-gradient(ellipse 50% 40% at 88% 12%, rgba(0, 240, 255, 0.11), transparent 58%),
-      radial-gradient(ellipse 55% 45% at 50% 100%, rgba(122, 28, 51, 0.18), transparent 65%);
+      radial-gradient(ellipse 60% 45% at 10% 0%, rgba(224, 109, 75, 0.11), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 92% 6%, rgba(229, 154, 60, 0.09), transparent 54%),
+      radial-gradient(ellipse 55% 45% at 50% 100%, rgba(122, 47, 30, 0.14), transparent 65%);
     background-attachment: fixed;
-    color: #f1f5f9;
+    color: #f5efe6;
   }
 
-  html.dark .cyber-card {
-    background: linear-gradient(180deg, rgba(18, 24, 41, 0.94) 0%, rgba(11, 15, 27, 0.96) 100%);
-    border-color: rgba(255, 46, 136, 0.24);
+  html.dark .atelier-card {
+    background: linear-gradient(180deg, rgba(31, 26, 22, 0.96) 0%, rgba(22, 19, 17, 0.98) 100%);
+    border-color: rgba(229, 154, 60, 0.14);
     box-shadow:
-      0 0 0 1px rgba(0, 240, 255, 0.08),
-      0 14px 34px -14px rgba(0, 0, 0, 0.85);
+      0 1px 0 rgba(255, 240, 220, 0.04) inset,
+      0 14px 34px -16px rgba(0, 0, 0, 0.82);
   }
 
-  html.dark .cyber-surface {
-    background-color: rgba(13, 17, 29, 0.92);
-    border-color: rgba(56, 72, 112, 0.55);
+  html.dark .atelier-input {
+    background-color: #13100e;
+    border-color: #362d27;
+    color: #f5efe6;
   }
 
-  html.dark .cyber-input {
-    background-color: #0b1020;
-    border-color: #283556;
-    color: #f8fafc;
-  }
-
-  html.dark .cyber-input:focus {
-    border-color: #ff2e88;
-    box-shadow: 0 0 0 3px rgba(255, 46, 136, 0.22);
+  html.dark .atelier-input:focus {
+    border-color: #e59a3c;
+    box-shadow: 0 0 0 3px rgba(229, 154, 60, 0.2);
   }
 }
 
-/* Utilidades compartidas de controles limpios */
+/* Utilidades compartidas PALVETI v2 */
 @layer components {
+  .font-editorial {
+    font-family: var(--font-display), Georgia, serif;
+  }
+
   .app-card {
-    @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm cyber-card;
+    @apply rounded-2xl border border-stone-200/90 bg-[#fffdf9] shadow-atelier atelier-card;
   }
 
   .app-input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-vinotinto-700 focus:outline-none focus:ring-2 focus:ring-vinotinto-700/20 cyber-input transition;
+    @apply w-full rounded-xl border border-stone-300/90 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-terracotta-600 focus:outline-none focus:ring-2 focus:ring-terracotta-600/20 atelier-input transition;
   }
 
   .app-label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300;
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-stone-600 dark:text-stone-400;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-vinotinto-800 to-vinotinto-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-vinotinto-900 hover:to-vinotinto-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:from-vinotinto-700 dark:to-cyber-pink dark:shadow-neon-wine dark:hover:brightness-110;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gradient-to-r dark:from-terracotta-600 dark:to-amber-600 dark:text-stone-950 dark:font-bold dark:hover:brightness-110;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-cyber-border dark:bg-cyber-card dark:text-slate-100 dark:hover:border-cyber-cyan/50 dark:hover:bg-slate-800/80;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300/90 bg-[#fffdf9] px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-terracotta-300 hover:bg-terracotta-50/70 hover:text-terracotta-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-200 dark:hover:border-obsidian-amber/50 dark:hover:bg-obsidian-elevated dark:hover:text-white;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 active:scale-[0.99] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-800 active:scale-[0.99] disabled:opacity-50;
   }
+}
+
+/* Scrollbar sutil y cálido */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 103, 88, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(180, 74, 45, 0.5);
 }
 
 /* =====================================================================
@@ -119,12 +147,12 @@
   }
 
   [data-pdf-sheet="true"] .pdf-accent {
-    color: #7a1c33 !important;
+    color: #963922 !important;
   }
 
   [data-pdf-sheet="true"] .pdf-header-bar {
     background-color: #f8fafc !important;
-    border-bottom: 2px solid #7a1c33 !important;
+    border-bottom: 2px solid #963922 !important;
   }
 
   [data-pdf-sheet="true"] thead th {

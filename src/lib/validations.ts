@@ -246,7 +246,8 @@ export const userCreateSchema = z.object({
 });
 
 export const userUpdateSchema = z.object({
-  name: z.string().trim().min(2).max(120).optional(),
+  name: z.string().trim().min(2, "Nombre requerido").max(120).optional(),
+  email: z.string().trim().email("Correo inválido").optional(),
   role: z.enum(["ADMIN", "BAKER", "VIEWER"]).optional(),
   isActive: z.boolean().optional(),
   password: z
