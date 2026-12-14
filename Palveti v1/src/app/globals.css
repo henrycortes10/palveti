@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200;
+  }
+}
+
+/* =====================================================================
+   MODO OSCURO CYBER-NEÓN (estrictamente encapsulado en @media screen
+   para que NUNCA afecte la impresión PDF en hoja blanca)
+   ===================================================================== */
+@media screen {
+  html.dark body {
+    background-color: #070912;
+    background-image:
+      radial-gradient(ellipse 60% 45% at 12% 8%, rgba(255, 46, 136, 0.14), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 88% 12%, rgba(0, 240, 255, 0.11), transparent 58%),
+      radial-gradient(ellipse 55% 45% at 50% 100%, rgba(122, 28, 51, 0.18), transparent 65%);
+    background-attachment: fixed;
+    color: #f1f5f9;
+  }
+
+  html.dark .cyber-card {
+    background: linear-gradient(180deg, rgba(18, 24, 41, 0.94) 0%, rgba(11, 15, 27, 0.96) 100%);
+    border-color: rgba(255, 46, 136, 0.24);
+    box-shadow:
+      0 0 0 1px rgba(0, 240, 255, 0.08),
+      0 14px 34px -14px rgba(0, 0, 0, 0.85);
+  }
+
+  html.dark .cyber-surface {
+    background-color: rgba(13, 17, 29, 0.92);
+    border-color: rgba(56, 72, 112, 0.55);
+  }
+
+  html.dark .cyber-input {
+    background-color: #0b1020;
+    border-color: #283556;
+    color: #f8fafc;
+  }
+
+  html.dark .cyber-input:focus {
+    border-color: #ff2e88;
+    box-shadow: 0 0 0 3px rgba(255, 46, 136, 0.22);
+  }
+}
+
+/* Utilidades compartidas de controles limpios */
+@layer components {
+  .app-card {
+    @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm cyber-card;
+  }
+
+  .app-input {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-vinotinto-700 focus:outline-none focus:ring-2 focus:ring-vinotinto-700/20 cyber-input transition;
+  }
+
+  .app-label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-vinotinto-800 to-vinotinto-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-vinotinto-900 hover:to-vinotinto-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:from-vinotinto-700 dark:to-cyber-pink dark:shadow-neon-wine dark:hover:brightness-110;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-cyber-border dark:bg-cyber-card dark:text-slate-100 dark:hover:border-cyber-cyan/50 dark:hover:bg-slate-800/80;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 active:scale-[0.99] disabled:opacity-50;
+  }
+}
+
+/* =====================================================================
+   IMPRESIÓN PDF DE ALTO CONTRASTE (window.print())
+   ===================================================================== */
+@page {
+  size: letter;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  [data-pdf-sheet="true"] {
+    display: block !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  [data-pdf-sheet="true"] * {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  [data-pdf-sheet="true"] .pdf-accent {
+    color: #7a1c33 !important;
+  }
+
+  [data-pdf-sheet="true"] .pdf-header-bar {
+    background-color: #f8fafc !important;
+    border-bottom: 2px solid #7a1c33 !important;
+  }
+
+  [data-pdf-sheet="true"] thead th {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+  }
+
+  [data-pdf-sheet="true"] .pdf-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  [data-pdf-sheet="true"] .pdf-photo-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
