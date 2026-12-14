@@ -17,14 +17,17 @@ export async function DELETE(
       return NextResponse.json({ error: "Pedido no encontrado." }, { status: 404 });
     }
 
-    await prisma.order.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.financialTransaction.deleteMany({ where: { orderId: id } });
+      await tx.order.delete({ where: { id } });
+    });
 
     await recordAuditLog({
       userId: auth.session.userId,
       action: "DELETE",
       entity: "Order",
       entityId: id,
-      summary: `Eliminó pedido ${order.orderNumber}`,
+      summary: `Eliminó pedido ${order.orderNumber} y su movimiento financiero asociado`,
       ipAddress: getClientIp(request),
     });
 

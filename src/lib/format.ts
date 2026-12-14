@@ -141,3 +141,57 @@ export const USER_ROLE_LABELS: Record<string, string> = {
   BAKER: "Panadero",
   VIEWER: "Consulta",
 };
+
+export const ORDER_CHANNEL_LABELS: Record<string, string> = {
+  WHATSAPP: "WhatsApp",
+  INSTAGRAM: "Instagram",
+  PHONE: "Llamada Telefónica",
+  IN_PERSON: "Presencial / Obrador",
+  WEB: "Página Web",
+  OTHER: "Otro",
+};
+
+export const TASK_CATEGORY_LABELS: Record<string, string> = {
+  BAKING: "Horneo / Producción",
+  CLEANING: "Aseo General",
+  MAINTENANCE: "Mantenimiento",
+  PURCHASE: "Compras e Insumos",
+  DELIVERY: "Entregas / Domicilios",
+  ADMIN: "Administrativo",
+  OTHER: "Otro",
+};
+
+export const TASK_PRIORITY_LABELS: Record<string, string> = {
+  LOW: "Baja",
+  MEDIUM: "Media",
+  HIGH: "Alta",
+  URGENT: "Urgente",
+};
+
+export const TASK_STATUS_LABELS: Record<string, string> = {
+  PENDING: "Pendiente",
+  IN_PROGRESS: "En Progreso",
+  COMPLETED: "Completada",
+  CANCELLED: "Cancelada",
+};
+
+export const EQUIPMENT_STATUS_LABELS: Record<string, string> = {
+  OPERATIONAL: "Operativo",
+  NEEDS_ATTENTION: "Requiere Revisión",
+  IN_MAINTENANCE: "En Mantenimiento",
+  OUT_OF_SERVICE: "Fuera de Servicio",
+};
+
+export const MAINTENANCE_TYPE_LABELS: Record<string, string> = {
+  PREVENTIVE: "Preventivo",
+  CORRECTIVE: "Correctivo",
+  CLEANING_CALIBRATION: "Limpieza / Calibración",
+  INSPECTION: "Inspección",
+};
+
+export const MAINTENANCE_STATUS_LABELS: Record<string, string> = {
+  SCHEDULED: "Programado",
+  IN_PROGRESS: "En Proceso",
+  COMPLETED: "Completado",
+  CANCELLED: "Cancelado",
+};

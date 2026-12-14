@@ -9,7 +9,7 @@ import {
   roundTo,
   type PricingModeKey,
 } from "@/lib/bakery-math";
-import { toNumber } from "@/lib/format";
+import { ORDER_CHANNEL_LABELS, toNumber } from "@/lib/format";
 
 export async function GET(request: Request) {
   const auth = await requireApiAuth();
@@ -24,10 +24,11 @@ export async function GET(request: Request) {
       status: status as never,
       batchId: batchId || undefined,
     },
-    orderBy: [{ bakingDate: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ createdAt: "desc" }],
     include: {
       customer: true,
       batch: { select: { id: true, code: true, name: true, bakingDate: true } },
+      financialTransaction: { select: { id: true } },
       items: {
         include: {
           recipe: { select: { id: true, code: true, name: true } },
@@ -47,6 +48,13 @@ export async function GET(request: Request) {
       total: toNumber(order.total),
       estimatedCost: toNumber(order.estimatedCost),
       totalLoaves: order.items.reduce((acc, i) => acc + i.quantity, 0),
+      syncedToFinance: Boolean(order.financialTransaction),
+      batch: order.batch
+        ? {
+            ...order.batch,
+            bakingDate: order.batch.bakingDate.toISOString(),
+          }
+        : null,
       items: order.items.map((item) => ({
         ...item,
         loafWeightG: toNumber(item.loafWeightG),
@@ -73,15 +81,24 @@ export async function POST(request: Request) {
     }
 
     const recipeIds = Array.from(new Set(parsed.data.items.map((i) => i.recipeId)));
-    const recipes = await prisma.recipe.findMany({
-      where: { id: { in: recipeIds } },
-      include: { ingredients: { include: { ingredient: true } } },
-    });
+    const [recipes, customer, linkedBatch] = await Promise.all([
+      prisma.recipe.findMany({
+        where: { id: { in: recipeIds } },
+        include: { ingredients: { include: { ingredient: true } } },
+      }),
+      prisma.customer.findUnique({
+        where: { id: parsed.data.customerId },
+      }),
+      parsed.data.batchId
+        ? prisma.productionBatch.findUnique({
+            where: { id: parsed.data.batchId },
+            select: { id: true, bakingDate: true, name: true },
+          })
+        : Promise.resolve(null),
+    ]);
+
     const recipeMap = new Map(recipes.map((r) => [r.id, r]));
 
-    const customer = await prisma.customer.findUnique({
-      where: { id: parsed.data.customerId },
-    });
     if (!customer) {
       return NextResponse.json(
         { error: "Cliente no encontrado." },
@@ -127,17 +144,35 @@ export async function POST(request: Request) {
 
     const total = roundTo(Math.max(0, subtotal - parsed.data.discount), 2);
     const year = new Date().getFullYear();
-    const count = await prisma.order.count();
-    const orderNumber = `PED-${year}-${String(count + 1).padStart(4, "0")}`;
+    const prefix = `PED-${year}-`;
+    const latestOrder = await prisma.order.findFirst({
+      where: { orderNumber: { startsWith: prefix } },
+      orderBy: { orderNumber: "desc" },
+      select: { orderNumber: true },
+    });
+    const lastSeq = latestOrder
+      ? Number(latestOrder.orderNumber.slice(prefix.length)) || 0
+      : 0;
+    const orderNumber = `${prefix}${String(lastSeq + 1).padStart(4, "0")}`;
+
+    const effectiveBakingDate = linkedBatch
+      ? linkedBatch.bakingDate
+      : parsed.data.bakingDate
+      ? new Date(parsed.data.bakingDate)
+      : new Date();
+
+    const channelLabel =
+      ORDER_CHANNEL_LABELS[parsed.data.channel] ?? parsed.data.channel;
 
     const created = await prisma.$transaction(async (tx) => {
       const order = await tx.order.create({
         data: {
           orderNumber,
           customerId: parsed.data.customerId,
-          batchId: parsed.data.batchId || null,
-          bakingDate: new Date(parsed.data.bakingDate),
+          batchId: linkedBatch?.id ?? null,
+          bakingDate: effectiveBakingDate,
           status: parsed.data.status,
+          channel: parsed.data.channel,
           paymentMethod: parsed.data.paymentMethod ?? null,
           paidAt: parsed.data.status === "PAID" ? new Date() : null,
           subtotal,
@@ -150,17 +185,19 @@ export async function POST(request: Request) {
         },
       });
 
-      if (parsed.data.status === "PAID" && total > 0) {
+      // Automatización: todo pedido activo con valor > 0 se registra automáticamente en Finanzas
+      if (parsed.data.status !== "CANCELLED" && total > 0) {
         await tx.financialTransaction.create({
           data: {
             type: "INCOME",
             category: "BREAD_SALES",
-            description: `Pago pedido ${orderNumber} - ${customer.name}`,
+            description: `Pedido ${orderNumber} (${channelLabel}) - ${customer.name}`,
             amount: total,
             transactionDate: new Date(),
             paymentMethod: parsed.data.paymentMethod ?? null,
             orderId: order.id,
             supplierOrPayer: customer.name,
+            invoiceReference: orderNumber,
             createdById: auth.session.userId,
           },
         });
@@ -174,7 +211,7 @@ export async function POST(request: Request) {
       action: "CREATE",
       entity: "Order",
       entityId: created.id,
-      summary: `Creó pedido ${created.orderNumber} para ${customer.name} por $${total.toLocaleString("es-CO")}`,
+      summary: `Creó pedido ${created.orderNumber} vía ${channelLabel} para ${customer.name} por $${total.toLocaleString("es-CO")} (sincronizado con Finanzas)`,
       ipAddress: getClientIp(request),
     });
 

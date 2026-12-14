@@ -1,7 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ShoppingBag, Plus, Trash2, CheckCircle2 } from "lucide-react";
+import {
+  ShoppingBag,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  UserPlus,
+  X,
+  MessageCircle,
+  MapPin,
+  Phone,
+  Sparkles,
+  AlertCircle,
+} from "lucide-react";
 import { SmartTable } from "@/components/ui/SmartTable";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Modal } from "@/components/ui/Modal";
@@ -9,6 +21,7 @@ import { KpiCard } from "@/components/ui/KpiCard";
 import {
   formatCOP,
   formatDateCO,
+  ORDER_CHANNEL_LABELS,
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
 } from "@/lib/format";
@@ -16,6 +29,10 @@ import {
 interface CustomerOption {
   id: string;
   name: string;
+  phone: string | null;
+  address: string | null;
+  neighborhood: string | null;
+  email: string | null;
   breadPreferences: string | null;
 }
 
@@ -36,20 +53,24 @@ interface RecipeOption {
 interface OrderDto {
   id: string;
   orderNumber: string;
-  bakingDate: string;
+  createdAt: string;
   status: string;
+  channel: string;
   paymentMethod: string | null;
   total: number;
   estimatedCost: number;
   totalLoaves: number;
+  syncedToFinance?: boolean;
   deliveryNotes: string | null;
   customer: {
     id: string;
     name: string;
     phone: string | null;
+    address: string | null;
+    neighborhood: string | null;
     breadPreferences: string | null;
   };
-  batch: { id: string; code: string; name: string } | null;
+  batch: { id: string; code: string; name: string; bakingDate: string } | null;
   items: Array<{
     id: string;
     quantity: number;
@@ -81,9 +102,7 @@ export default function PedidosPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [batchId, setBatchId] = useState("");
-  const [bakingDate, setBakingDate] = useState(
-    () => new Date().toISOString().slice(0, 10)
-  );
+  const [channel, setChannel] = useState("WHATSAPP");
   const [status, setStatus] = useState("REGISTERED");
   const [paymentMethod, setPaymentMethod] = useState("NEQUI");
   const [discount, setDiscount] = useState("0");
@@ -92,6 +111,20 @@ export default function PedidosPage() {
     Array<{ recipeId: string; quantity: string; loafWeightG: string; unitPrice: string }>
   >([]);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // Creación rápida inline de cliente con botón "+"
+  const [showNewCustomer, setShowNewCustomer] = useState(false);
+  const [custName, setCustName] = useState("");
+  const [custPhone, setCustPhone] = useState("");
+  const [custAddress, setCustAddress] = useState("");
+  const [custNeighborhood, setCustNeighborhood] = useState("");
+  const [custEmail, setCustEmail] = useState("");
+  const [custDocType, setCustDocType] = useState("NONE");
+  const [custDocNumber, setCustDocNumber] = useState("");
+  const [custPrefs, setCustPrefs] = useState("");
+  const [savingCustomer, setSavingCustomer] = useState(false);
+  const [customerError, setCustomerError] = useState<string | null>(null);
 
   const loadData = async () => {
     const [oRes, cRes, bRes, rRes] = await Promise.all([
@@ -116,15 +149,30 @@ export default function PedidosPage() {
     loadData();
   }, []);
 
+  const resetInlineCustomer = () => {
+    setCustName("");
+    setCustPhone("");
+    setCustAddress("");
+    setCustNeighborhood("");
+    setCustEmail("");
+    setCustDocType("NONE");
+    setCustDocNumber("");
+    setCustPrefs("");
+    setCustomerError(null);
+  };
+
   const openCreateModal = () => {
     const firstRecipe = recipes[0];
     setCustomerId(customers[0]?.id ?? "");
     setBatchId("");
-    setBakingDate(new Date().toISOString().slice(0, 10));
+    setChannel("WHATSAPP");
     setStatus("REGISTERED");
     setPaymentMethod("NEQUI");
     setDiscount("0");
     setDeliveryNotes("");
+    setFormError(null);
+    setShowNewCustomer(customers.length === 0);
+    resetInlineCustomer();
     setItems(
       firstRecipe
         ? [
@@ -140,8 +188,56 @@ export default function PedidosPage() {
     setModalOpen(true);
   };
 
+  const handleSaveInlineCustomer = async () => {
+    if (custName.trim().length < 2) {
+      setCustomerError("Ingresa el nombre completo del cliente.");
+      return;
+    }
+
+    setSavingCustomer(true);
+    setCustomerError(null);
+    try {
+      const res = await fetch("/api/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: custName.trim(),
+          phone: custPhone.trim() || null,
+          address: custAddress.trim() || null,
+          neighborhood: custNeighborhood.trim() || null,
+          email: custEmail.trim() || null,
+          documentType: custDocType,
+          documentNumber: custDocNumber.trim() || null,
+          breadPreferences: custPrefs.trim() || null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setCustomerError(json.error || "No se pudo guardar el cliente.");
+        return;
+      }
+
+      const created: CustomerOption = json.customer;
+      setCustomers((prev) => [created, ...prev]);
+      setCustomerId(created.id);
+      setShowNewCustomer(false);
+      resetInlineCustomer();
+    } catch {
+      setCustomerError("Error de conexión al registrar el cliente.");
+    } finally {
+      setSavingCustomer(false);
+    }
+  };
+
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+
+    if (!customerId) {
+      setFormError("Selecciona un cliente o créalo con el botón '+'.");
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await fetch("/api/orders", {
@@ -150,7 +246,7 @@ export default function PedidosPage() {
         body: JSON.stringify({
           customerId,
           batchId: batchId || null,
-          bakingDate,
+          channel,
           status,
           paymentMethod: paymentMethod || null,
           discount: Number(discount || 0),
@@ -165,11 +261,13 @@ export default function PedidosPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        alert(json.error || "No se pudo crear el pedido.");
+        setFormError(json.error || "No se pudo crear el pedido.");
         return;
       }
       setModalOpen(false);
-      setToast("Pedido de preventa registrado correctamente.");
+      setToast(
+        "Pedido registrado y sincronizado automáticamente con Finanzas."
+      );
       await loadData();
     } finally {
       setSaving(false);
@@ -182,22 +280,28 @@ export default function PedidosPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         status: nextStatus,
-        recordIncome: nextStatus === "PAID",
+        recordIncome: nextStatus !== "CANCELLED",
       }),
     });
     if (res.ok) {
       setToast(
-        nextStatus === "PAID"
-          ? "Estado actualizado a Pagado (ingreso registrado automáticamente en Finanzas)."
-          : `Estado del pedido actualizado a ${ORDER_STATUS_LABELS[nextStatus]}.`
+        nextStatus === "CANCELLED"
+          ? "Pedido cancelado y movimiento retirado automáticamente de Finanzas."
+          : `Estado actualizado a ${ORDER_STATUS_LABELS[nextStatus]} (sincronizado con Finanzas).`
       );
       await loadData();
     }
   };
 
   const handleDelete = async (order: OrderDto) => {
-    if (!window.confirm(`¿Eliminar pedido ${order.orderNumber}?`)) return;
+    if (
+      !window.confirm(
+        `¿Eliminar pedido ${order.orderNumber}? También se eliminará su registro automático en Finanzas.`
+      )
+    )
+      return;
     await fetch(`/api/orders/${order.id}`, { method: "DELETE" });
+    setToast(`Pedido ${order.orderNumber} eliminado de Pedidos y Finanzas.`);
     await loadData();
   };
 
@@ -212,6 +316,8 @@ export default function PedidosPage() {
     .filter((o) => o.status !== "CANCELLED")
     .reduce((acc, o) => acc + o.total, 0);
 
+  const selectedCustomer = customers.find((c) => c.id === customerId) ?? null;
+
   const formSubtotal = items.reduce(
     (acc, it) => acc + Number(it.quantity || 0) * Number(it.unitPrice || 0),
     0
@@ -222,11 +328,11 @@ export default function PedidosPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            Gestión de Pedidos y Lotes (Preventa)
+          <h1 className="font-editorial text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            Gestión de Pedidos y Clientes
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Control completo por fecha de horneado o lote: Registrado → Pagado → En Fermentación → Horneado → Entregado.
+            Registra clientes y pedidos por canal (WhatsApp, Instagram, etc.), vincúlalos a un lote de producción y sincroniza ingresos automáticamente en Finanzas.
           </p>
         </div>
 
@@ -239,10 +345,14 @@ export default function PedidosPage() {
       {toast && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 dark:border-emerald-600/50 dark:bg-emerald-950/50 dark:text-emerald-200">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             {toast}
           </span>
-          <button type="button" onClick={() => setToast(null)} className="text-xs underline">
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="text-xs underline"
+          >
             Cerrar
           </button>
         </div>
@@ -259,15 +369,15 @@ export default function PedidosPage() {
         <KpiCard
           title="Total Pedidos Registrados"
           value={String(orders.length)}
-          subtitle={`${orders.reduce((a, o) => a + o.totalLoaves, 0)} hogazas acumuladas`}
+          subtitle={`${orders.reduce((a, o) => a + o.totalLoaves, 0)} hogazas · ${customers.length} clientes`}
           icon={ShoppingBag}
           variant="vinotinto"
         />
         <KpiCard
-          title="Ventas en Pedidos"
+          title="Ventas Sincronizadas"
           value={formatCOP(totalSales)}
-          subtitle="Excluyendo pedidos cancelados"
-          icon={ShoppingBag}
+          subtitle="Registradas automáticamente en Finanzas"
+          icon={Sparkles}
           variant="emerald"
         />
       </div>
@@ -277,10 +387,10 @@ export default function PedidosPage() {
         <button
           type="button"
           onClick={() => setFilterStatus("")}
-          className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+          className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
             filterStatus === ""
-              ? "bg-vinotinto-800 text-white dark:bg-cyber-pink"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+              ? "bg-vinotinto-800 text-white dark:bg-vinotinto-600"
+              : "bg-linen-200/70 text-slate-700 hover:bg-linen-200 dark:bg-obsidian-elevated dark:text-slate-200"
           }`}
         >
           Todos ({orders.length})
@@ -290,10 +400,10 @@ export default function PedidosPage() {
             key={st}
             type="button"
             onClick={() => setFilterStatus(st)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
               filterStatus === st
-                ? "bg-vinotinto-800 text-white dark:bg-cyber-pink"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                ? "bg-vinotinto-800 text-white dark:bg-vinotinto-600"
+                : "bg-linen-200/70 text-slate-700 hover:bg-linen-200 dark:bg-obsidian-elevated dark:text-slate-200"
             }`}
           >
             {ORDER_STATUS_LABELS[st]} ({orders.filter((o) => o.status === st).length})
@@ -302,15 +412,15 @@ export default function PedidosPage() {
       </div>
 
       <SmartTable
-        minWidthClass="min-w-[1040px]"
+        minWidthClass="min-w-[1120px]"
         isEmpty={filtered.length === 0}
         emptyMessage="No hay pedidos en este estado."
       >
         <thead>
           <tr>
-            <th>Pedido</th>
-            <th>Cliente y Preferencias</th>
-            <th>Lote / Fecha Horneado</th>
+            <th>Pedido / Canal</th>
+            <th>Cliente y Entrega</th>
+            <th>Lote de Producción</th>
             <th>Detalle de Panes</th>
             <th className="text-right">Total COP</th>
             <th>Medio Pago</th>
@@ -321,26 +431,56 @@ export default function PedidosPage() {
         <tbody>
           {filtered.map((order) => (
             <tr key={order.id}>
-              <td className="font-bold text-vinotinto-800 dark:text-cyber-cyan">
-                {order.orderNumber}
+              <td>
+                <p className="font-mono font-bold text-vinotinto-800 dark:text-rose-300">
+                  {order.orderNumber}
+                </p>
+                <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-vinotinto-200 bg-vinotinto-50 px-2 py-0.5 text-[10px] font-bold text-vinotinto-800 dark:border-vinotinto-700/60 dark:bg-vinotinto-950/60 dark:text-rose-200">
+                  <MessageCircle className="h-3 w-3" />
+                  {ORDER_CHANNEL_LABELS[order.channel] ?? order.channel}
+                </span>
               </td>
               <td>
                 <p className="font-bold text-slate-900 dark:text-white">
                   {order.customer.name}
                 </p>
                 {order.customer.phone && (
-                  <p className="text-xs text-slate-500">{order.customer.phone}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {order.customer.phone}
+                  </p>
+                )}
+                {(order.customer.address || order.customer.neighborhood) && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {[order.customer.address, order.customer.neighborhood]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
                 )}
                 {order.customer.breadPreferences && (
-                  <p className="mt-0.5 text-[11px] italic text-amber-700 dark:text-amber-300">
+                  <p className="mt-0.5 text-[11px] italic text-vinotinto-700 dark:text-rose-300">
                     Pref: {order.customer.breadPreferences}
                   </p>
                 )}
               </td>
               <td>
-                <p className="font-semibold">{formatDateCO(order.bakingDate)}</p>
-                {order.batch && (
-                  <p className="text-xs text-slate-500">{order.batch.name}</p>
+                {order.batch ? (
+                  <div>
+                    <p className="font-semibold text-slate-900 dark:text-white">
+                      {order.batch.name}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {order.batch.code} · {formatDateCO(order.batch.bakingDate)}
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">
+                      Sin lote asignado
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Reg: {formatDateCO(order.createdAt)}
+                    </p>
+                  </div>
                 )}
               </td>
               <td>
@@ -352,8 +492,15 @@ export default function PedidosPage() {
                   ))}
                 </div>
               </td>
-              <td className="text-right font-black text-slate-900 dark:text-white">
-                {formatCOP(order.total)}
+              <td className="text-right">
+                <p className="font-mono font-black text-slate-900 dark:text-white">
+                  {formatCOP(order.total)}
+                </p>
+                {order.syncedToFinance && (
+                  <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    En Finanzas ✓
+                  </span>
+                )}
               </td>
               <td className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 {order.paymentMethod
@@ -369,7 +516,7 @@ export default function PedidosPage() {
                   <select
                     value={order.status}
                     onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                    className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 dark:border-cyber-border dark:bg-cyber-card dark:text-slate-100"
+                    className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 dark:border-obsidian-border dark:bg-obsidian-card dark:text-slate-100"
                   >
                     {ORDER_FLOW.map((st) => (
                       <option key={st} value={st}>
@@ -383,7 +530,7 @@ export default function PedidosPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(order)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50"
                   title="Eliminar pedido"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -394,63 +541,238 @@ export default function PedidosPage() {
         </tbody>
       </SmartTable>
 
-      {/* Modal Nuevo Pedido */}
+      {/* Modal Nuevo Pedido con registro inline de cliente (+) */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Registrar Nuevo Pedido (Preventa)"
-        subtitle="Vincula el pedido a un cliente y opcionalmente a un lote de horneado."
+        title="Registrar Nuevo Pedido"
+        subtitle="Selecciona un cliente o presiona '+' para crear uno nuevo. El ingreso se sincroniza automáticamente con Finanzas."
         maxWidth="max-w-3xl"
       >
         <form onSubmit={handleCreateOrder} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="app-label">Cliente</label>
-              <select
-                required
-                value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
-                className="app-input"
-              >
-                <option value="">Selecciona un cliente...</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+          {formError && (
+            <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-600/60 dark:bg-rose-950/50 dark:text-rose-200">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{formError}</span>
             </div>
-            <div>
-              <label className="app-label">Lote de Producción (Opcional)</label>
-              <select
-                value={batchId}
-                onChange={(e) => {
-                  setBatchId(e.target.value);
-                  const found = batches.find((b) => b.id === e.target.value);
-                  if (found) setBakingDate(found.bakingDate.slice(0, 10));
-                }}
-                className="app-input"
-              >
-                <option value="">Sin lote asignado todavía</option>
-                {batches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} ({formatDateCO(b.bakingDate)})
-                  </option>
-                ))}
-              </select>
+          )}
+
+          {/* Cliente + Botón "+" inline */}
+          <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-linen-100/50 p-4 dark:border-obsidian-border dark:bg-obsidian-surface/60">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="app-label">Cliente</label>
+                <div className="flex items-center gap-2">
+                  <select
+                    required={!showNewCustomer}
+                    value={customerId}
+                    onChange={(e) => setCustomerId(e.target.value)}
+                    className="app-input flex-1"
+                  >
+                    <option value="">Selecciona un cliente...</option>
+                    {customers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                        {c.phone ? ` · ${c.phone}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNewCustomer((prev) => !prev);
+                      setCustomerError(null);
+                    }}
+                    title="Agregar nuevo cliente"
+                    aria-label="Agregar nuevo cliente"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-bold transition ${
+                      showNewCustomer
+                        ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-600 dark:bg-rose-950/60 dark:text-rose-200"
+                        : "border-vinotinto-700 bg-vinotinto-800 text-white hover:bg-vinotinto-900 dark:border-vinotinto-500 dark:bg-vinotinto-600"
+                    }`}
+                  >
+                    {showNewCustomer ? (
+                      <X className="h-4 w-4" />
+                    ) : (
+                      <Plus className="h-5 w-5" />
+                    )}
+                  </button>
+                </div>
+
+                {selectedCustomer && !showNewCustomer && (
+                  <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-slate-600 dark:text-slate-300">
+                    {selectedCustomer.phone && (
+                      <span className="inline-flex items-center gap-1">
+                        <Phone className="h-3 w-3 text-vinotinto-700 dark:text-rose-300" />
+                        {selectedCustomer.phone}
+                      </span>
+                    )}
+                    {(selectedCustomer.address || selectedCustomer.neighborhood) && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3 w-3 text-vinotinto-700 dark:text-rose-300" />
+                        {[selectedCustomer.address, selectedCustomer.neighborhood]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="app-label">Lote de Producción (Opcional)</label>
+                <select
+                  value={batchId}
+                  onChange={(e) => setBatchId(e.target.value)}
+                  className="app-input"
+                >
+                  <option value="">Sin lote asignado todavía</option>
+                  {batches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name} ({formatDateCO(b.bakingDate)})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+
+            {/* Formulario inline de nuevo cliente al pulsar "+" */}
+            {showNewCustomer && (
+              <div className="space-y-3 rounded-xl border border-vinotinto-200 bg-white p-4 shadow-sm dark:border-vinotinto-700/60 dark:bg-obsidian-card">
+                <div className="flex items-center justify-between">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-vinotinto-800 dark:text-rose-300">
+                    <UserPlus className="h-4 w-4" />
+                    Datos del Nuevo Cliente
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewCustomer(false)}
+                    className="text-xs font-semibold text-slate-500 hover:underline"
+                  >
+                    Ocultar
+                  </button>
+                </div>
+
+                {customerError && (
+                  <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-200">
+                    {customerError}
+                  </p>
+                )}
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="app-label">Nombre Completo *</label>
+                    <input
+                      value={custName}
+                      onChange={(e) => setCustName(e.target.value)}
+                      placeholder="Ej: Laura Gómez"
+                      className="app-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="app-label">Teléfono / WhatsApp</label>
+                    <input
+                      value={custPhone}
+                      onChange={(e) => setCustPhone(e.target.value)}
+                      placeholder="Ej: 300 123 4567"
+                      className="app-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="app-label">Dirección</label>
+                    <input
+                      value={custAddress}
+                      onChange={(e) => setCustAddress(e.target.value)}
+                      placeholder="Ej: Calle 45 # 12-34 Apto 301"
+                      className="app-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="app-label">Barrio / Sector</label>
+                    <input
+                      value={custNeighborhood}
+                      onChange={(e) => setCustNeighborhood(e.target.value)}
+                      placeholder="Ej: Chapinero / Laureles"
+                      className="app-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="app-label">Correo Electrónico</label>
+                    <input
+                      type="email"
+                      value={custEmail}
+                      onChange={(e) => setCustEmail(e.target.value)}
+                      placeholder="cliente@correo.com"
+                      className="app-input"
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="app-label">Doc.</label>
+                      <select
+                        value={custDocType}
+                        onChange={(e) => setCustDocType(e.target.value)}
+                        className="app-input px-2"
+                      >
+                        <option value="NONE">—</option>
+                        <option value="CC">CC</option>
+                        <option value="NIT">NIT</option>
+                        <option value="CE">CE</option>
+                        <option value="PASSPORT">Pas.</option>
+                      </select>
+                    </div>
+                    <div className="col-span-2">
+                      <label className="app-label">Número</label>
+                      <input
+                        value={custDocNumber}
+                        onChange={(e) => setCustDocNumber(e.target.value)}
+                        placeholder="Opcional"
+                        className="app-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="app-label">Preferencias de Pan</label>
+                  <input
+                    value={custPrefs}
+                    onChange={(e) => setCustPrefs(e.target.value)}
+                    placeholder="Ej: Corteza bien tostada, tajado delgado, sin semillas"
+                    className="app-input"
+                  />
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={savingCustomer}
+                    onClick={handleSaveInlineCustomer}
+                    className="btn-primary py-2 text-xs"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" />
+                    {savingCustomer ? "Guardando cliente..." : "Guardar y Seleccionar Cliente"}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
+          {/* Canal del pedido, Estado y Medio de Pago (SIN Fecha de Horneado) */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="app-label">Fecha de Horneado</label>
-              <input
-                type="date"
-                required
-                value={bakingDate}
-                onChange={(e) => setBakingDate(e.target.value)}
+              <label className="app-label">Medio del Pedido</label>
+              <select
+                value={channel}
+                onChange={(e) => setChannel(e.target.value)}
                 className="app-input"
-              />
+              >
+                {Object.entries(ORDER_CHANNEL_LABELS).map(([k, lbl]) => (
+                  <option key={k} value={k}>
+                    {lbl}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="app-label">Estado Inicial</label>
@@ -482,7 +804,7 @@ export default function PedidosPage() {
             </div>
           </div>
 
-          <div className="space-y-2.5 rounded-2xl border border-slate-200 p-4 dark:border-cyber-border">
+          <div className="space-y-2.5 rounded-2xl border border-slate-200 p-4 dark:border-obsidian-border">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">
                 Panes del Pedido
@@ -512,7 +834,7 @@ export default function PedidosPage() {
             {items.map((it, idx) => (
               <div
                 key={idx}
-                className="grid items-end gap-2 rounded-xl bg-slate-50 p-3 dark:bg-cyber-surface sm:grid-cols-12"
+                className="grid items-end gap-2 rounded-xl bg-linen-100/70 p-3 dark:bg-obsidian-surface sm:grid-cols-12"
               >
                 <div className="sm:col-span-5">
                   <label className="app-label">Receta</label>
@@ -636,11 +958,16 @@ export default function PedidosPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl bg-vinotinto-50 px-4 py-3 dark:bg-cyber-surface">
-            <span className="text-xs font-bold uppercase text-vinotinto-900 dark:text-slate-300">
-              Total Pedido
-            </span>
-            <span className="text-xl font-black text-vinotinto-900 dark:text-cyber-cyan">
+          <div className="flex items-center justify-between rounded-xl bg-vinotinto-50 px-4 py-3 dark:bg-obsidian-surface">
+            <div>
+              <span className="text-xs font-bold uppercase text-vinotinto-900 dark:text-slate-300">
+                Total Pedido
+              </span>
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                Se registrará automáticamente como ingreso en Finanzas.
+              </p>
+            </div>
+            <span className="font-mono text-xl font-black text-vinotinto-900 dark:text-rose-300">
               {formatCOP(formTotal)}
             </span>
           </div>

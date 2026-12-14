@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     prisma.order.findMany({
       where: {
         status: { not: "CANCELLED" },
-        bakingDate: { gte: startDate, lte: endDate },
+        createdAt: { gte: startDate, lte: endDate },
       },
       include: {
         customer: { select: { name: true } },
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
           include: { recipe: { select: { id: true, code: true, name: true } } },
         },
       },
-      orderBy: { bakingDate: "desc" },
+      orderBy: { createdAt: "desc" },
     }),
     prisma.financialTransaction.findMany({
       where: {

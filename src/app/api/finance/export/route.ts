@@ -4,6 +4,7 @@ import { requireApiAuth } from "@/lib/auth";
 import { buildExcelBuffer } from "@/lib/excel";
 import {
   formatDateCO,
+  ORDER_CHANNEL_LABELS,
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   toNumber,
@@ -28,13 +29,14 @@ export async function GET(request: Request) {
   const [orders, transactions] = await Promise.all([
     prisma.order.findMany({
       where: {
-        bakingDate: { gte: startDate, lte: endDate },
+        createdAt: { gte: startDate, lte: endDate },
       },
       include: {
         customer: true,
+        batch: { select: { name: true } },
         items: { include: { recipe: true } },
       },
-      orderBy: { bakingDate: "desc" },
+      orderBy: { createdAt: "desc" },
     }),
     prisma.financialTransaction.findMany({
       where: {
@@ -50,7 +52,9 @@ export async function GET(request: Request) {
     const margin = total - cost;
     return {
       Pedido: order.orderNumber,
-      FechaHorneado: formatDateCO(order.bakingDate),
+      FechaRegistro: formatDateCO(order.createdAt),
+      Lote: order.batch?.name ?? "Sin lote",
+      Canal: ORDER_CHANNEL_LABELS[order.channel] ?? order.channel,
       Cliente: order.customer.name,
       Estado: ORDER_STATUS_LABELS[order.status] ?? order.status,
       MedioPago: order.paymentMethod

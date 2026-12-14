@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireApiAuth } from "@/lib/auth";
 import { orderStatusUpdateSchema } from "@/lib/validations";
 import { getClientIp, recordAuditLog } from "@/lib/audit";
-import { toNumber } from "@/lib/format";
+import { ORDER_CHANNEL_LABELS, toNumber } from "@/lib/format";
 
 export async function PATCH(
   request: Request,
@@ -38,7 +38,7 @@ export async function PATCH(
           nextStatus === "BAKED" ||
           nextStatus === "DELIVERED") &&
         !existing.paidAt &&
-        (nextStatus === "PAID" || parsed.data.recordIncome);
+        nextStatus === "PAID";
 
       const order = await tx.order.update({
         where: { id },
@@ -48,30 +48,49 @@ export async function PATCH(
             parsed.data.paymentMethod !== undefined
               ? parsed.data.paymentMethod
               : undefined,
-          paidAt: shouldSetPaid ? new Date() : undefined,
+          paidAt:
+            nextStatus === "CANCELLED"
+              ? null
+              : shouldSetPaid
+              ? new Date()
+              : undefined,
         },
       });
 
       const orderTotal = toNumber(existing.total);
-      if (
-        (nextStatus === "PAID" || parsed.data.recordIncome) &&
-        !existing.financialTransaction &&
-        orderTotal > 0
-      ) {
-        await tx.financialTransaction.create({
-          data: {
-            type: "INCOME",
-            category: "BREAD_SALES",
-            description: `Pago pedido ${existing.orderNumber} - ${existing.customer.name}`,
-            amount: orderTotal,
-            transactionDate: new Date(),
-            paymentMethod:
-              parsed.data.paymentMethod ?? existing.paymentMethod ?? null,
-            orderId: existing.id,
-            supplierOrPayer: existing.customer.name,
-            createdById: auth.session.userId,
-          },
-        });
+      const channelLabel =
+        ORDER_CHANNEL_LABELS[existing.channel] ?? existing.channel;
+
+      if (nextStatus === "CANCELLED") {
+        // Si el pedido se cancela, eliminar su ingreso automático de Finanzas
+        if (existing.financialTransaction) {
+          await tx.financialTransaction.delete({
+            where: { id: existing.financialTransaction.id },
+          });
+        }
+      } else if (orderTotal > 0) {
+        if (!existing.financialTransaction) {
+          await tx.financialTransaction.create({
+            data: {
+              type: "INCOME",
+              category: "BREAD_SALES",
+              description: `Pedido ${existing.orderNumber} (${channelLabel}) - ${existing.customer.name}`,
+              amount: orderTotal,
+              transactionDate: new Date(),
+              paymentMethod:
+                parsed.data.paymentMethod ?? existing.paymentMethod ?? null,
+              orderId: existing.id,
+              supplierOrPayer: existing.customer.name,
+              invoiceReference: existing.orderNumber,
+              createdById: auth.session.userId,
+            },
+          });
+        } else if (parsed.data.paymentMethod !== undefined) {
+          await tx.financialTransaction.update({
+            where: { id: existing.financialTransaction.id },
+            data: { paymentMethod: parsed.data.paymentMethod },
+          });
+        }
       }
 
       return order;
@@ -82,7 +101,7 @@ export async function PATCH(
       action: "STATUS_CHANGE",
       entity: "Order",
       entityId: id,
-      summary: `Cambió estado del pedido ${updated.orderNumber} a ${updated.status}`,
+      summary: `Cambió estado del pedido ${updated.orderNumber} a ${updated.status} (Finanzas sincronizado)`,
       ipAddress: getClientIp(request),
     });
 

@@ -31,8 +31,8 @@ const BADGE_STYLES: Record<string, { pill: string; dot: string }> = {
     dot: "bg-stone-500",
   },
   APPROVED: {
-    pill: "bg-terracotta-50 text-terracotta-800 border-terracotta-200 dark:bg-terracotta-950/70 dark:text-terracotta-300 dark:border-terracotta-700/60",
-    dot: "bg-terracotta-600 dark:bg-obsidian-amber",
+    pill: "bg-vinotinto-50 text-vinotinto-800 border-vinotinto-200 dark:bg-vinotinto-950/70 dark:text-rose-300 dark:border-vinotinto-700/60",
+    dot: "bg-vinotinto-700 dark:bg-rose-400",
   },
   COMPLETED: {
     pill: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/60",
@@ -61,6 +61,66 @@ const BADGE_STYLES: Record<string, { pill: string; dot: string }> = {
   EXPENSE: {
     pill: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700/60",
     dot: "bg-rose-500",
+  },
+
+  // Tareas y prioridades
+  PENDING: {
+    pill: "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700/60",
+    dot: "bg-amber-500",
+  },
+  IN_PROGRESS: {
+    pill: "bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700/60",
+    dot: "bg-sky-500",
+  },
+  SCHEDULED: {
+    pill: "bg-vinotinto-50 text-vinotinto-800 border-vinotinto-200 dark:bg-vinotinto-950/70 dark:text-rose-300 dark:border-vinotinto-700/60",
+    dot: "bg-vinotinto-700 dark:bg-rose-400",
+  },
+  URGENT: {
+    pill: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700/60",
+    dot: "bg-rose-500",
+  },
+  HIGH: {
+    pill: "bg-orange-50 text-orange-900 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-700/60",
+    dot: "bg-orange-500",
+  },
+  MEDIUM: {
+    pill: "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700/60",
+    dot: "bg-amber-500",
+  },
+
+  // Equipos y mantenimiento
+  OPERATIONAL: {
+    pill: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/60",
+    dot: "bg-emerald-500",
+  },
+  NEEDS_ATTENTION: {
+    pill: "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700/60",
+    dot: "bg-amber-500",
+  },
+  IN_MAINTENANCE: {
+    pill: "bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700/60",
+    dot: "bg-sky-500",
+  },
+  OUT_OF_SERVICE: {
+    pill: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700/60",
+    dot: "bg-rose-500",
+  },
+  PREVENTIVE: {
+    pill: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/60",
+    dot: "bg-emerald-500",
+  },
+  CORRECTIVE: {
+    pill: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700/60",
+    dot: "bg-rose-500",
+  },
+  CLEANING_CALIBRATION: {
+    pill: "bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700/60",
+    dot: "bg-sky-500",
+  },
+  INSPECTION: {
+    pill: "bg-violet-50 text-violet-900 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-700/60",
+    dot: "bg-violet-500",
   },
 };
 

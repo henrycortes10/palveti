@@ -158,11 +158,11 @@ export default function FinanzasPage() {
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            Reportes y Finanzas Básicas
+          <h1 className="font-editorial text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            Reportes y Finanzas
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Unidades vendidas, costos de producción vs. ventas, flujo de ingresos/egresos y exportación a Excel y PDF.
+            Sincronización automática con Pedidos y Mantenimiento: ventas, costos, flujo de caja y exportación a Excel y PDF.
           </p>
         </div>
 
@@ -191,6 +191,13 @@ export default function FinanzasPage() {
             Registrar Ingreso / Egreso
           </button>
         </div>
+      </div>
+
+      {/* Banner automatización con Pedidos */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/75 px-4 py-3 text-xs font-semibold text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+        <span>
+          Sincronización automática activa: cada pedido creado en <strong>Pedidos</strong> genera su ingreso automáticamente aquí (y se ajusta al cancelar o eliminar).
+        </span>
       </div>
 
       {/* Filtro de período */}
@@ -333,7 +340,14 @@ export default function FinanzasPage() {
                   {TRANSACTION_CATEGORY_LABELS[tx.category] ?? tx.category}
                 </td>
                 <td className="font-bold text-slate-900 dark:text-white">
-                  {tx.description}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>{tx.description}</span>
+                    {tx.order && (
+                      <span className="rounded-full border border-vinotinto-200 bg-vinotinto-50 px-2 py-0.5 font-mono text-[10px] font-bold text-vinotinto-800 dark:border-vinotinto-700/60 dark:bg-vinotinto-950/70 dark:text-rose-200">
+                        Auto · {tx.order.orderNumber}
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="text-xs text-slate-500">
                   {tx.supplierOrPayer || "—"}

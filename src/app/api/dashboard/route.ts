@@ -39,7 +39,7 @@ export async function GET() {
     prisma.order.findMany({
       where: {
         status: { not: "CANCELLED" },
-        bakingDate: { gte: monthStart },
+        createdAt: { gte: monthStart },
       },
       include: { items: { select: { quantity: true } } },
     }),

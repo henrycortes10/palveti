@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
+  calendarTaskCreateSchema,
+  equipmentCreateSchema,
   ingredientCreateSchema,
+  maintenanceRecordCreateSchema,
   orderCreateSchema,
   recipeCreateSchema,
   userUpdateSchema,
@@ -71,5 +74,57 @@ describe("Validaciones Zod de PALVETI", () => {
       password: "123",
     });
     expect(shortPassword.success).toBe(false);
+  });
+
+  it("permite crear pedido con canal WhatsApp sin fecha de horneado manual", () => {
+    const parsed = orderCreateSchema.safeParse({
+      customerId: "cust_1",
+      channel: "WHATSAPP",
+      status: "REGISTERED",
+      paymentMethod: "NEQUI",
+      discount: 0,
+      items: [
+        {
+          recipeId: "rec_1",
+          quantity: 1,
+          loafWeightG: 850,
+          unitPrice: 24000,
+        },
+      ],
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.channel).toBe("WHATSAPP");
+    }
+  });
+
+  it("valida tareas del calendario, equipos y mantenimientos", () => {
+    expect(
+      calendarTaskCreateSchema.safeParse({
+        title: "Aseo general de cámara de fermentación",
+        category: "CLEANING",
+        priority: "HIGH",
+        dueDate: "2026-12-20",
+      }).success
+    ).toBe(true);
+
+    expect(
+      equipmentCreateSchema.safeParse({
+        code: "EQ-001",
+        name: "Horno de Piso Eléctrico",
+        maintenanceIntervalDays: 90,
+      }).success
+    ).toBe(true);
+
+    expect(
+      maintenanceRecordCreateSchema.safeParse({
+        equipmentId: "eq_1",
+        type: "PREVENTIVE",
+        scheduledDate: "2026-12-22",
+        cost: 180000,
+        description: "Limpieza de resistencias y revisión de empaques",
+        recordExpense: true,
+      }).success
+    ).toBe(true);
   });
 });

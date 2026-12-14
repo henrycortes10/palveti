@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -10,7 +10,6 @@ import {
   Package,
   Flame,
   ShoppingBag,
-  Users,
   Thermometer,
   BarChart3,
   Building2,
@@ -21,6 +20,13 @@ import {
   Wheat,
   Search,
   CornerDownLeft,
+  CalendarDays,
+  Wrench,
+  Bell,
+  AlertTriangle,
+  CheckCheck,
+  ArrowRight,
+  Info,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { USER_ROLE_LABELS } from "@/lib/format";
@@ -43,6 +49,24 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   adminOnly?: boolean;
 }
+
+interface NotificationDto {
+  id: string;
+  category: "INVENTORY" | "BAKING" | "TASK" | "MAINTENANCE" | "ORDER";
+  severity: "CRITICAL" | "WARNING" | "INFO";
+  title: string;
+  message: string;
+  href: string;
+  date: string;
+}
+
+const NOTIF_CATEGORY_LABELS: Record<NotificationDto["category"], string> = {
+  INVENTORY: "Insumos",
+  BAKING: "Horneos",
+  TASK: "Tareas / Aseo",
+  MAINTENANCE: "Equipos",
+  ORDER: "Pedidos",
+};
 
 const NAV_ITEMS: NavItem[] = [
   {
@@ -78,20 +102,20 @@ const NAV_ITEMS: NavItem[] = [
     icon: Thermometer,
   },
   {
-    href: "/pedidos",
-    label: "Pedidos (Preventa)",
-    shortLabel: "Pedidos",
-    description: "Preventas por fecha de horneado y estado de pago",
-    group: "Comercial",
-    icon: ShoppingBag,
+    href: "/calendario",
+    label: "Calendario de Tareas",
+    shortLabel: "Calendario",
+    description: "Agenda de aseos generales, horneos, compras y tareas",
+    group: "Obrador",
+    icon: CalendarDays,
   },
   {
-    href: "/clientes",
-    label: "Clientes",
-    shortLabel: "Clientes",
-    description: "Directorio, preferencias de pan y datos DIAN",
+    href: "/pedidos",
+    label: "Pedidos y Clientes",
+    shortLabel: "Pedidos",
+    description: "Preventas por canal, clientes inline y sincronización automática",
     group: "Comercial",
-    icon: Users,
+    icon: ShoppingBag,
   },
   {
     href: "/costos",
@@ -102,6 +126,14 @@ const NAV_ITEMS: NavItem[] = [
     icon: Calculator,
   },
   {
+    href: "/finanzas",
+    label: "Reportes y Finanzas",
+    shortLabel: "Finanzas",
+    description: "Ingresos automáticos, egresos, flujo de caja y Excel",
+    group: "Comercial",
+    icon: BarChart3,
+  },
+  {
     href: "/inventario",
     label: "Inventario e Insumos",
     shortLabel: "Inventario",
@@ -110,12 +142,20 @@ const NAV_ITEMS: NavItem[] = [
     icon: Package,
   },
   {
-    href: "/finanzas",
-    label: "Reportes y Finanzas",
-    shortLabel: "Finanzas",
-    description: "Ingresos, egresos, flujo de caja y exportación Excel",
+    href: "/mantenimiento",
+    label: "Mantenimiento de Equipos",
+    shortLabel: "Mantenimiento",
+    description: "Control preventivo, correctivo y hoja de vida de equipos",
     group: "Control",
-    icon: BarChart3,
+    icon: Wrench,
+  },
+  {
+    href: "/notificaciones",
+    label: "Centro de Notificaciones",
+    shortLabel: "Alertas",
+    description: "Alertas de stock, aseos, horneos y mantenimientos",
+    group: "Control",
+    icon: Bell,
   },
   {
     href: "/configuracion",
@@ -138,6 +178,8 @@ const NAV_ITEMS: NavItem[] = [
 
 const GROUPS: NavGroup[] = ["Obrador", "Comercial", "Control"];
 
+const READ_STORAGE_KEY = "palveti-read-notifications-v1";
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "PV";
@@ -159,6 +201,79 @@ export function AppShell({
   const [commandQuery, setCommandQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  // Centro de notificaciones (campana superior)
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationDto[]>([]);
+  const [readIds, setReadIds] = useState<string[]>([]);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      const res = await fetch("/api/notifications");
+      if (!res.ok) return;
+      const json = await res.json();
+      setNotifications(json.notifications ?? []);
+    } catch {
+      // Silencioso en cabecera
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(READ_STORAGE_KEY);
+      if (saved) setReadIds(JSON.parse(saved));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications, pathname]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [notifOpen]);
+
+  const markAsRead = (id: string) => {
+    setReadIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id].slice(-200);
+      try {
+        window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const markAllAsRead = () => {
+    const allIds = notifications.map((n) => n.id);
+    setReadIds(allIds);
+    try {
+      window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(allIds));
+    } catch {
+      // ignore
+    }
+  };
+
+  const unreadNotifications = useMemo(
+    () => notifications.filter((n) => !readIds.includes(n.id)),
+    [notifications, readIds]
+  );
+
+  const criticalUnread = unreadNotifications.filter(
+    (n) => n.severity === "CRITICAL"
+  ).length;
 
   const visibleItems = useMemo(
     () => NAV_ITEMS.filter((item) => !item.adminOnly || user.role === "ADMIN"),
@@ -199,6 +314,7 @@ export function AppShell({
       } else if (e.key === "Escape") {
         setCommandOpen(false);
         setMobileOpen(false);
+        setNotifOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -226,14 +342,14 @@ export function AppShell({
     <div className="flex min-h-screen flex-col">
       {/* Cabecera superior unificada PALVETI v2 */}
       <header className="no-print sticky top-0 z-40 border-b border-rose-950/10 bg-[#fffdfd]/92 backdrop-blur-md dark:border-obsidian-border dark:bg-obsidian-surface/92">
-        {/* Fila 1: Marca, Buscador Rápido Ctrl+K, Tema y Usuario */}
+        {/* Fila 1: Marca, Buscador Rápido Ctrl+K, Campana de Notificaciones, Tema y Usuario */}
         <div className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Abrir navegación"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-300/90 bg-white text-stone-700 transition hover:border-terracotta-500 hover:text-terracotta-700 lg:hidden dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-200"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-300/90 bg-white text-stone-700 transition hover:border-vinotinto-500 hover:text-vinotinto-700 lg:hidden dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-200"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -247,7 +363,7 @@ export function AppShell({
                   <span className="font-editorial text-xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
                     PALVETI
                   </span>
-                  <span className="hidden rounded-full border border-terracotta-200 bg-terracotta-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-terracotta-800 sm:inline-flex dark:border-obsidian-amber/30 dark:bg-obsidian-amber/10 dark:text-obsidian-amber">
+                  <span className="hidden rounded-full border border-vinotinto-200 bg-vinotinto-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-vinotinto-800 sm:inline-flex dark:border-vinotinto-500/40 dark:bg-vinotinto-950/70 dark:text-rose-200">
                     Atelier
                   </span>
                 </div>
@@ -262,10 +378,10 @@ export function AppShell({
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            className="hidden w-full max-w-xs items-center justify-between gap-3 rounded-full border border-stone-300/80 bg-linen-100/80 px-4 py-2 text-xs font-medium text-stone-500 transition hover:border-terracotta-400 hover:bg-white hover:text-stone-800 md:flex dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-400 dark:hover:border-obsidian-amber/50 dark:hover:text-stone-200"
+            className="hidden w-full max-w-xs items-center justify-between gap-3 rounded-full border border-stone-300/80 bg-linen-100/80 px-4 py-2 text-xs font-medium text-stone-500 transition hover:border-vinotinto-400 hover:bg-white hover:text-stone-800 md:flex dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-400 dark:hover:border-vinotinto-400/60 dark:hover:text-stone-200"
           >
             <span className="inline-flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-terracotta-600 dark:text-obsidian-amber" />
+              <Search className="h-3.5 w-3.5 text-vinotinto-700 dark:text-rose-300" />
               Ir rápido a un módulo...
             </span>
             <kbd className="rounded-md border border-stone-300/90 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-500 dark:border-obsidian-border dark:bg-obsidian-surface dark:text-stone-400">
@@ -283,6 +399,134 @@ export function AppShell({
             >
               <Search className="h-4 w-4" />
             </button>
+
+            {/* Campana — Centro de Notificaciones */}
+            <div ref={notifRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen((prev) => !prev);
+                  loadNotifications();
+                }}
+                aria-label="Centro de Notificaciones"
+                title="Centro de Notificaciones"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-stone-300/90 bg-white text-stone-700 shadow-sm transition hover:border-vinotinto-500 hover:bg-vinotinto-50 hover:text-vinotinto-800 dark:border-obsidian-border dark:bg-obsidian-card dark:text-rose-100 dark:hover:border-vinotinto-400"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadNotifications.length > 0 && (
+                  <span
+                    className={`absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white shadow-sm ${
+                      criticalUnread > 0
+                        ? "bg-rose-600"
+                        : "bg-vinotinto-800 dark:bg-vinotinto-600"
+                    }`}
+                  >
+                    {unreadNotifications.length > 99
+                      ? "99+"
+                      : unreadNotifications.length}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="app-card absolute right-0 top-12 z-50 w-[340px] max-w-[92vw] overflow-hidden shadow-atelier-lg sm:w-[390px]">
+                  <div className="flex items-center justify-between border-b border-stone-200/80 bg-linen-100/80 px-4 py-3 dark:border-obsidian-border dark:bg-obsidian-surface">
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-vinotinto-900 dark:text-rose-200">
+                        Centro de Notificaciones
+                      </p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                        {unreadNotifications.length} sin leer · {notifications.length} alertas activas
+                      </p>
+                    </div>
+                    {unreadNotifications.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllAsRead}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-vinotinto-800 hover:underline dark:text-rose-300"
+                      >
+                        <CheckCheck className="h-3.5 w-3.5" />
+                        Marcar leídas
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 divide-y divide-stone-100 overflow-y-auto dark:divide-obsidian-border/60">
+                    {notifications.length === 0 ? (
+                      <div className="px-5 py-8 text-center">
+                        <Bell className="mx-auto h-8 w-8 text-emerald-500 opacity-75" />
+                        <p className="mt-2 text-xs font-bold text-stone-700 dark:text-stone-200">
+                          Todo está bajo control
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-stone-500">
+                          No hay desabastecimientos, tareas vencidas ni alertas pendientes.
+                        </p>
+                      </div>
+                    ) : (
+                      notifications.slice(0, 8).map((n) => {
+                        const isRead = readIds.includes(n.id);
+                        return (
+                          <Link
+                            key={n.id}
+                            href={n.href}
+                            onClick={() => {
+                              markAsRead(n.id);
+                              setNotifOpen(false);
+                            }}
+                            className={`flex items-start gap-3 px-4 py-3 transition hover:bg-vinotinto-50/50 dark:hover:bg-obsidian-elevated/70 ${
+                              isRead ? "opacity-65" : ""
+                            }`}
+                          >
+                            <span
+                              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+                                n.severity === "CRITICAL"
+                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300"
+                                  : n.severity === "WARNING"
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
+                                  : "bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300"
+                              }`}
+                            >
+                              {n.severity === "INFO" ? (
+                                <Info className="h-3.5 w-3.5" />
+                              ) : (
+                                <AlertTriangle className="h-3.5 w-3.5" />
+                              )}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="rounded bg-linen-200 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-stone-700 dark:bg-obsidian-card dark:text-stone-300">
+                                  {NOTIF_CATEGORY_LABELS[n.category]}
+                                </span>
+                                {!isRead && (
+                                  <span className="h-1.5 w-1.5 rounded-full bg-vinotinto-700 dark:bg-rose-400" />
+                                )}
+                              </div>
+                              <p className="mt-1 truncate text-xs font-bold text-stone-900 dark:text-white">
+                                {n.title}
+                              </p>
+                              <p className="mt-0.5 line-clamp-2 text-[11px] text-stone-500 dark:text-stone-400">
+                                {n.message}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  <div className="border-t border-stone-200/80 bg-linen-100/60 px-4 py-2.5 dark:border-obsidian-border dark:bg-obsidian-surface">
+                    <Link
+                      href="/notificaciones"
+                      onClick={() => setNotifOpen(false)}
+                      className="flex items-center justify-center gap-1.5 text-xs font-bold text-vinotinto-800 hover:underline dark:text-rose-300"
+                    >
+                      Ver Centro de Notificaciones completo
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <ThemeToggle />
 
@@ -384,7 +628,7 @@ export function AppShell({
                   <span className="font-editorial text-lg font-bold text-stone-900 dark:text-stone-50">
                     PALVETI
                   </span>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-obsidian-amber">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-rose-300">
                     Atelier Masa Madre
                   </p>
                 </div>
@@ -473,7 +717,7 @@ export function AppShell({
         >
           <div className="app-card w-full max-w-lg overflow-hidden shadow-atelier-lg">
             <div className="flex items-center gap-3 border-b border-stone-200/80 px-4 py-3.5 dark:border-obsidian-border">
-              <Search className="h-4 w-4 shrink-0 text-terracotta-600 dark:text-obsidian-amber" />
+              <Search className="h-4 w-4 shrink-0 text-vinotinto-700 dark:text-rose-300" />
               <input
                 autoFocus
                 value={commandQuery}
@@ -499,7 +743,7 @@ export function AppShell({
                     if (target) handleCommandNavigate(target.href);
                   }
                 }}
-                placeholder="Buscar módulo (ej. Recetas, Pedidos, Usuarios, Finanzas)..."
+                placeholder="Buscar módulo (ej. Calendario, Mantenimiento, Pedidos, Alertas)..."
                 className="w-full bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none dark:text-stone-100"
               />
               <button
@@ -528,7 +772,7 @@ export function AppShell({
                       onClick={() => handleCommandNavigate(item.href)}
                       className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
                         active
-                          ? "bg-terracotta-50 text-terracotta-950 dark:bg-obsidian-elevated dark:text-white"
+                          ? "bg-vinotinto-50 text-vinotinto-950 dark:bg-obsidian-elevated dark:text-white"
                           : "text-stone-700 hover:bg-linen-100 dark:text-stone-300 dark:hover:bg-obsidian-card"
                       }`}
                     >

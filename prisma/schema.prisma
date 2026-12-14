@@ -93,6 +93,60 @@ enum PaymentMethod {
   OTHER
 }
 
+enum OrderChannel {
+  WHATSAPP
+  INSTAGRAM
+  PHONE
+  IN_PERSON
+  WEB
+  OTHER
+}
+
+enum TaskCategory {
+  BAKING
+  CLEANING
+  MAINTENANCE
+  PURCHASE
+  DELIVERY
+  ADMIN
+  OTHER
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum EquipmentStatus {
+  OPERATIONAL
+  NEEDS_ATTENTION
+  IN_MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum MaintenanceType {
+  PREVENTIVE
+  CORRECTIVE
+  CLEANING_CALIBRATION
+  INSPECTION
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
 enum TransactionType {
   INCOME
   EXPENSE
@@ -131,6 +185,8 @@ model User {
   orders                Order[]
   fermentationLogs      FermentationLog[]
   financialTransactions FinancialTransaction[]
+  calendarTasks         CalendarTask[]
+  maintenanceRecords    MaintenanceRecord[]
 
   @@map("users")
 }
@@ -368,6 +424,7 @@ model Order {
   batch         ProductionBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
   bakingDate    DateTime         @db.Timestamptz
   status        OrderStatus      @default(REGISTERED)
+  channel       OrderChannel     @default(WHATSAPP)
   paymentMethod PaymentMethod?
   paidAt        DateTime?        @db.Timestamptz
   subtotal      Decimal          @default(0) @db.Decimal(12, 2)
@@ -477,4 +534,86 @@ model FinancialTransaction {
   @@index([transactionDate])
   @@index([createdById])
   @@map("financial_transactions")
+}
+
+// ==========================================
+// MÓDULO 6: CALENDARIO DE TAREAS OPERATIVAS
+// ==========================================
+
+model CalendarTask {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  category    TaskCategory @default(OTHER)
+  priority    TaskPriority @default(MEDIUM)
+  status      TaskStatus   @default(PENDING)
+  dueDate     DateTime     @db.Timestamptz
+  dueTime     String?
+  assignedTo  String?
+  completedAt DateTime?    @db.Timestamptz
+  createdById String?
+  createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now()) @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @db.Timestamptz
+
+  @@index([dueDate])
+  @@index([status])
+  @@index([category])
+  @@index([createdById])
+  @@map("calendar_tasks")
+}
+
+// ==========================================
+// MÓDULO 7: MANTENIMIENTO DE EQUIPOS
+// ==========================================
+
+model Equipment {
+  id                      String          @id @default(cuid())
+  code                    String          @unique
+  name                    String
+  brand                   String?
+  model                   String?
+  serialNumber            String?
+  location                String?
+  purchaseDate            DateTime?       @db.Timestamptz
+  status                  EquipmentStatus @default(OPERATIONAL)
+  maintenanceIntervalDays Int?
+  lastMaintenanceAt       DateTime?       @db.Timestamptz
+  nextMaintenanceAt       DateTime?       @db.Timestamptz
+  notes                   String?
+  isActive                Boolean         @default(true)
+  createdAt               DateTime        @default(now()) @db.Timestamptz
+  updatedAt               DateTime        @updatedAt @db.Timestamptz
+
+  records MaintenanceRecord[]
+
+  @@index([status])
+  @@index([nextMaintenanceAt])
+  @@index([isActive])
+  @@map("equipment")
+}
+
+model MaintenanceRecord {
+  id            String            @id @default(cuid())
+  equipmentId   String
+  equipment     Equipment         @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  type          MaintenanceType   @default(PREVENTIVE)
+  status        MaintenanceStatus @default(SCHEDULED)
+  scheduledDate DateTime          @db.Timestamptz
+  completedDate DateTime?         @db.Timestamptz
+  technician    String?
+  cost          Decimal           @default(0) @db.Decimal(12, 2)
+  description   String
+  findings      String?
+  nextDueDate   DateTime?         @db.Timestamptz
+  createdById   String?
+  createdBy     User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now()) @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @db.Timestamptz
+
+  @@index([equipmentId])
+  @@index([status])
+  @@index([scheduledDate])
+  @@index([createdById])
+  @@map("maintenance_records")
 }

@@ -123,9 +123,12 @@ export const customerCreateSchema = z.object({
 export const customerUpdateSchema = customerCreateSchema.partial();
 
 export const orderCreateSchema = z.object({
-  customerId: z.string().min(1, "Selecciona un cliente"),
+  customerId: z.string().min(1, "Selecciona o crea un cliente"),
   batchId: z.string().optional().nullable(),
-  bakingDate: z.string().min(1, "Fecha de horneado requerida"),
+  bakingDate: z.string().optional().nullable(),
+  channel: z
+    .enum(["WHATSAPP", "INSTAGRAM", "PHONE", "IN_PERSON", "WEB", "OTHER"])
+    .default("WHATSAPP"),
   status: z
     .enum([
       "REGISTERED",
@@ -256,3 +259,73 @@ export const userUpdateSchema = z.object({
     .optional()
     .or(z.literal("")),
 });
+
+export const calendarTaskCreateSchema = z.object({
+  title: z.string().trim().min(2, "Título de la tarea requerido").max(160),
+  description: z.string().trim().max(1500).optional().nullable(),
+  category: z
+    .enum([
+      "BAKING",
+      "CLEANING",
+      "MAINTENANCE",
+      "PURCHASE",
+      "DELIVERY",
+      "ADMIN",
+      "OTHER",
+    ])
+    .default("OTHER"),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).default("MEDIUM"),
+  status: z
+    .enum(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"])
+    .default("PENDING"),
+  dueDate: z.string().min(1, "Fecha programada requerida"),
+  dueTime: z.string().trim().max(10).optional().nullable(),
+  assignedTo: z.string().trim().max(120).optional().nullable(),
+});
+
+export const calendarTaskUpdateSchema = calendarTaskCreateSchema.partial();
+
+export const equipmentCreateSchema = z.object({
+  code: z.string().trim().min(2, "Código requerido").max(30),
+  name: z.string().trim().min(2, "Nombre del equipo requerido").max(140),
+  brand: z.string().trim().max(100).optional().nullable(),
+  model: z.string().trim().max(100).optional().nullable(),
+  serialNumber: z.string().trim().max(100).optional().nullable(),
+  location: z.string().trim().max(120).optional().nullable(),
+  purchaseDate: z.string().optional().nullable(),
+  status: z
+    .enum([
+      "OPERATIONAL",
+      "NEEDS_ATTENTION",
+      "IN_MAINTENANCE",
+      "OUT_OF_SERVICE",
+    ])
+    .default("OPERATIONAL"),
+  maintenanceIntervalDays: z.coerce.number().int().min(1).max(3650).optional().nullable(),
+  lastMaintenanceAt: z.string().optional().nullable(),
+  nextMaintenanceAt: z.string().optional().nullable(),
+  notes: z.string().trim().max(1000).optional().nullable(),
+  isActive: z.boolean().optional(),
+});
+
+export const equipmentUpdateSchema = equipmentCreateSchema.partial();
+
+export const maintenanceRecordCreateSchema = z.object({
+  equipmentId: z.string().min(1, "Selecciona un equipo"),
+  type: z
+    .enum(["PREVENTIVE", "CORRECTIVE", "CLEANING_CALIBRATION", "INSPECTION"])
+    .default("PREVENTIVE"),
+  status: z
+    .enum(["SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"])
+    .default("SCHEDULED"),
+  scheduledDate: z.string().min(1, "Fecha programada requerida"),
+  completedDate: z.string().optional().nullable(),
+  technician: z.string().trim().max(120).optional().nullable(),
+  cost: z.coerce.number().min(0).default(0),
+  description: z.string().trim().min(2, "Descripción requerida").max(1500),
+  findings: z.string().trim().max(1500).optional().nullable(),
+  nextDueDate: z.string().optional().nullable(),
+  recordExpense: z.boolean().optional(),
+});
+
+export const maintenanceRecordUpdateSchema = maintenanceRecordCreateSchema.partial();

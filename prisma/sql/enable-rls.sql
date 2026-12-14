@@ -25,6 +25,9 @@ ALTER TABLE IF EXISTS public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.fermentation_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.financial_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.calendar_tasks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.equipment ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.maintenance_records ENABLE ROW LEVEL SECURITY;
 
 -- Revocar permisos por defecto de los roles expuestos en PostgREST (defensa en profundidad)
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
