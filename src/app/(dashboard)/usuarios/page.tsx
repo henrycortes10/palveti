@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, Plus, CheckCircle2, History } from "lucide-react";
+import { ShieldCheck, Plus, CheckCircle2, History, Eye, EyeOff } from "lucide-react";
 import { SmartTable } from "@/components/ui/SmartTable";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Modal } from "@/components/ui/Modal";
@@ -37,6 +37,7 @@ export default function UsuariosPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<"ADMIN" | "BAKER" | "VIEWER">("BAKER");
   const [saving, setSaving] = useState(false);
 
@@ -78,6 +79,7 @@ export default function UsuariosPage() {
       setName("");
       setEmail("");
       setPassword("");
+      setShowPassword(false);
       setToast("Usuario creado correctamente.");
       await loadData();
     } finally {
@@ -265,7 +267,10 @@ export default function UsuariosPage() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setShowPassword(false);
+        }}
         title="Crear Nuevo Usuario"
         subtitle="Contraseña cifrada con bcryptjs (mínimo 8 caracteres)."
         maxWidth="max-w-lg"
@@ -291,11 +296,35 @@ export default function UsuariosPage() {
             />
           </div>
           <div>
-            <label className="app-label">Contraseña (mín. 8 caracteres)</label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label htmlFor="new-user-password" className="app-label !mb-0">
+                Contraseña (mín. 8 caracteres)
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-pressed={showPassword}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-vinotinto-800 transition-colors hover:text-vinotinto-900 dark:text-cyber-pink dark:hover:text-pink-300"
+              >
+                {showPassword ? (
+                  <>
+                    <EyeOff className="h-3.5 w-3.5" />
+                    Ocultar contraseña
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-3.5 w-3.5" />
+                    Mostrar contraseña
+                  </>
+                )}
+              </button>
+            </div>
             <input
-              type="password"
+              id="new-user-password"
+              type={showPassword ? "text" : "password"}
               required
               minLength={8}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="app-input"
@@ -318,7 +347,10 @@ export default function UsuariosPage() {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setModalOpen(false)}
+              onClick={() => {
+                setModalOpen(false);
+                setShowPassword(false);
+              }}
               className="btn-secondary"
             >
               Cancelar
