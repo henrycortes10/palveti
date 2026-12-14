@@ -11,19 +11,19 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     <button
       type="button"
       onClick={toggleTheme}
-      title={isDark ? "Cambiar a Trigo & Terracota (Claro)" : "Cambiar a Horno Nocturno (Oscuro)"}
-      className="inline-flex items-center gap-2 rounded-full border border-stone-300/90 bg-[#fffdf9] px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm transition hover:border-terracotta-400 hover:bg-terracotta-50/70 hover:text-terracotta-900 dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-200 dark:hover:border-obsidian-amber/60 dark:hover:text-amber-300"
+      title={isDark ? "Cambiar a Claro Vinotinto" : "Cambiar a Oscuro Vinotinto"}
+      className="inline-flex items-center gap-2 rounded-full border border-stone-300/90 bg-[#fffdfd] px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm transition hover:border-vinotinto-400 hover:bg-vinotinto-50/70 hover:text-vinotinto-900 dark:border-obsidian-border dark:bg-obsidian-card dark:text-rose-100 dark:hover:border-vinotinto-400 dark:hover:text-white"
     >
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-stone-100 dark:bg-obsidian-elevated">
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-vinotinto-50 dark:bg-obsidian-elevated">
         {isDark ? (
-          <Sun className="h-3.5 w-3.5 text-amber-400" />
+          <Sun className="h-3.5 w-3.5 text-rose-300" />
         ) : (
-          <Moon className="h-3.5 w-3.5 text-terracotta-700" />
+          <Moon className="h-3.5 w-3.5 text-vinotinto-800" />
         )}
       </span>
       {!compact && (
         <span className="hidden sm:inline">
-          {isDark ? "Modo Trigo" : "Horno Nocturno"}
+          {isDark ? "Claro Vinotinto" : "Oscuro Vinotinto"}
         </span>
       )}
     </button>

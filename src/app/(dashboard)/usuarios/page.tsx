@@ -429,7 +429,7 @@ export default function UsuariosPage() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-pressed={showPassword}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 transition-colors hover:text-terracotta-800 dark:text-amber-400 dark:hover:text-amber-300"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-vinotinto-800 transition-colors hover:text-vinotinto-950 dark:text-rose-300 dark:hover:text-rose-200"
               >
                 {showPassword ? (
                   <>

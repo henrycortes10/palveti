@@ -225,7 +225,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen flex-col">
       {/* Cabecera superior unificada PALVETI v2 */}
-      <header className="no-print sticky top-0 z-40 border-b border-stone-200/90 bg-[#fffdf9]/90 backdrop-blur-md dark:border-obsidian-border dark:bg-obsidian-surface/90">
+      <header className="no-print sticky top-0 z-40 border-b border-rose-950/10 bg-[#fffdfd]/92 backdrop-blur-md dark:border-obsidian-border dark:bg-obsidian-surface/92">
         {/* Fila 1: Marca, Buscador Rápido Ctrl+K, Tema y Usuario */}
         <div className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -239,7 +239,7 @@ export function AppShell({
             </button>
 
             <Link href="/" className="group flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-terracotta-700 via-terracotta-600 to-amber-600 text-white shadow-sm transition-transform group-hover:scale-105">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-vinotinto-900 via-vinotinto-700 to-rose-600 text-white shadow-sm transition-transform group-hover:scale-105">
                 <Wheat className="h-5 w-5" />
               </div>
               <div className="leading-tight">
@@ -287,7 +287,7 @@ export function AppShell({
             <ThemeToggle />
 
             <div className="hidden items-center gap-2.5 rounded-full border border-stone-200/90 bg-linen-100/80 py-1 pl-1.5 pr-3 sm:flex dark:border-obsidian-border dark:bg-obsidian-card">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-terracotta-700 text-[11px] font-bold text-white dark:bg-obsidian-amber dark:text-stone-950">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-vinotinto-800 text-[11px] font-bold text-white dark:bg-vinotinto-600 dark:text-white">
                 {getInitials(user.name)}
               </span>
               <div className="max-w-[140px] leading-tight">
@@ -351,7 +351,7 @@ export function AppShell({
                         href={item.href}
                         className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                           isActive
-                            ? "bg-terracotta-700 text-white shadow-sm dark:bg-obsidian-amber dark:text-stone-950 dark:font-bold"
+                            ? "bg-vinotinto-800 text-white shadow-sm dark:bg-vinotinto-600 dark:text-white dark:font-bold"
                             : "text-stone-600 hover:bg-white hover:text-stone-900 dark:text-stone-300 dark:hover:bg-obsidian-card dark:hover:text-white"
                         }`}
                       >
@@ -374,10 +374,10 @@ export function AppShell({
             className="fixed inset-0 bg-stone-950/65 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col border-r border-stone-200 bg-[#fffdf9] shadow-2xl dark:border-obsidian-border dark:bg-obsidian-surface">
+          <aside className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col border-r border-rose-950/10 bg-[#fffdfd] shadow-2xl dark:border-obsidian-border dark:bg-obsidian-surface">
             <div className="flex items-center justify-between border-b border-stone-200/80 px-5 py-4 dark:border-obsidian-border">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-terracotta-700 to-amber-600 text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-vinotinto-900 via-vinotinto-700 to-rose-600 text-white">
                   <Wheat className="h-5 w-5" />
                 </div>
                 <div>
@@ -425,7 +425,7 @@ export function AppShell({
                             onClick={() => setMobileOpen(false)}
                             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                               isActive
-                                ? "bg-terracotta-700 text-white shadow-sm dark:bg-obsidian-amber dark:text-stone-950"
+                                ? "bg-vinotinto-800 text-white shadow-sm dark:bg-vinotinto-600 dark:text-white"
                                 : "text-stone-700 hover:bg-linen-100 dark:text-stone-300 dark:hover:bg-obsidian-card"
                             }`}
                           >
@@ -536,7 +536,7 @@ export function AppShell({
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                             active
-                              ? "bg-terracotta-700 text-white dark:bg-obsidian-amber dark:text-stone-950"
+                              ? "bg-vinotinto-800 text-white dark:bg-vinotinto-600 dark:text-white"
                               : "bg-linen-200 text-stone-600 dark:bg-obsidian-card dark:text-stone-300"
                           }`}
                         >

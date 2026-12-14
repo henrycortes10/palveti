@@ -41,7 +41,7 @@ export function Modal({
       <div
         className={`app-card relative flex max-h-[90vh] w-full flex-col overflow-hidden shadow-atelier-lg ${maxWidth}`}
       >
-        <div className="h-1 w-full bg-gradient-to-r from-terracotta-700 via-terracotta-500 to-amber-500" />
+        <div className="h-1 w-full bg-gradient-to-r from-vinotinto-900 via-vinotinto-700 to-rose-500" />
         <div className="flex items-start justify-between gap-4 border-b border-stone-200/80 px-6 py-4 dark:border-obsidian-border">
           <div>
             <h2 className="font-editorial text-xl font-bold text-stone-900 dark:text-stone-50">

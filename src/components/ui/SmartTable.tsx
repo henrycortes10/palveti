@@ -120,7 +120,7 @@ export function SmartTable({
         className="max-h-[70vh] overflow-auto"
       >
         <table
-          className={`w-full border-collapse text-left text-sm ${minWidthClass} [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-linen-100/95 [&_thead]:text-[11px] [&_thead]:font-bold [&_thead]:uppercase [&_thead]:tracking-[0.08em] [&_thead]:text-stone-600 dark:[&_thead]:bg-[#1b1613] dark:[&_thead]:text-stone-300 [&_th]:border-b [&_th]:border-stone-200 [&_th]:px-4 [&_th]:py-3.5 dark:[&_th]:border-obsidian-border [&_td]:border-b [&_td]:border-stone-100/90 [&_td]:px-4 [&_td]:py-3.5 dark:[&_td]:border-obsidian-border/50 [&_tbody_tr:hover]:bg-terracotta-50/45 dark:[&_tbody_tr:hover]:bg-obsidian-amber/5`}
+          className={`w-full border-collapse text-left text-sm ${minWidthClass} [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-linen-100/95 [&_thead]:text-[11px] [&_thead]:font-bold [&_thead]:uppercase [&_thead]:tracking-[0.08em] [&_thead]:text-stone-600 dark:[&_thead]:bg-[#1c1318] dark:[&_thead]:text-rose-100/80 [&_th]:border-b [&_th]:border-stone-200 [&_th]:px-4 [&_th]:py-3.5 dark:[&_th]:border-obsidian-border [&_td]:border-b [&_td]:border-stone-100/90 [&_td]:px-4 [&_td]:py-3.5 dark:[&_td]:border-obsidian-border/50 [&_tbody_tr:hover]:bg-vinotinto-50/50 dark:[&_tbody_tr:hover]:bg-vinotinto-700/15`}
         >
           {children}
         </table>

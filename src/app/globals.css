@@ -14,12 +14,12 @@
   }
 
   body {
-    background-color: #f7f3ec;
+    background-color: #faf6f7;
     background-image:
-      radial-gradient(ellipse 65% 45% at 0% 0%, rgba(180, 74, 45, 0.065), transparent 55%),
-      radial-gradient(ellipse 55% 40% at 100% 0%, rgba(201, 138, 46, 0.075), transparent 50%);
+      radial-gradient(ellipse 65% 45% at 0% 0%, rgba(122, 28, 51, 0.07), transparent 55%),
+      radial-gradient(ellipse 55% 40% at 100% 0%, rgba(196, 40, 84, 0.05), transparent 50%);
     background-attachment: fixed;
-    @apply text-stone-900 antialiased transition-colors duration-200 selection:bg-terracotta-200 selection:text-terracotta-950;
+    @apply text-slate-900 antialiased transition-colors duration-200 selection:bg-vinotinto-200 selection:text-vinotinto-950;
   }
 
   h1,
@@ -29,64 +29,64 @@
 }
 
 /* =====================================================================
-   MODO OSCURO "HORNO NOCTURNO" (Obsidiana & Ámbar — encapsulado en screen
+   MODO OSCURO VINOTINTO NOCTURNO (encapsulado en @media screen
    para que NUNCA afecte la impresión PDF en hoja blanca)
    ===================================================================== */
 @media screen {
   html.dark body {
-    background-color: #0e0c0b;
+    background-color: #0c090b;
     background-image:
-      radial-gradient(ellipse 60% 45% at 10% 0%, rgba(224, 109, 75, 0.11), transparent 58%),
-      radial-gradient(ellipse 50% 40% at 92% 6%, rgba(229, 154, 60, 0.09), transparent 54%),
-      radial-gradient(ellipse 55% 45% at 50% 100%, rgba(122, 47, 30, 0.14), transparent 65%);
+      radial-gradient(ellipse 60% 45% at 10% 0%, rgba(158, 28, 66, 0.18), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 92% 6%, rgba(196, 40, 84, 0.11), transparent 54%),
+      radial-gradient(ellipse 55% 45% at 50% 100%, rgba(99, 24, 44, 0.2), transparent 65%);
     background-attachment: fixed;
-    color: #f5efe6;
+    color: #f8f2f4;
   }
 
   html.dark .atelier-card {
-    background: linear-gradient(180deg, rgba(31, 26, 22, 0.96) 0%, rgba(22, 19, 17, 0.98) 100%);
-    border-color: rgba(229, 154, 60, 0.14);
+    background: linear-gradient(180deg, rgba(30, 20, 26, 0.96) 0%, rgba(20, 14, 18, 0.98) 100%);
+    border-color: rgba(223, 72, 111, 0.2);
     box-shadow:
-      0 1px 0 rgba(255, 240, 220, 0.04) inset,
-      0 14px 34px -16px rgba(0, 0, 0, 0.82);
+      0 1px 0 rgba(255, 225, 234, 0.05) inset,
+      0 14px 34px -16px rgba(0, 0, 0, 0.85);
   }
 
   html.dark .atelier-input {
-    background-color: #13100e;
-    border-color: #362d27;
-    color: #f5efe6;
+    background-color: #130d11;
+    border-color: #3a2531;
+    color: #f8f2f4;
   }
 
   html.dark .atelier-input:focus {
-    border-color: #e59a3c;
-    box-shadow: 0 0 0 3px rgba(229, 154, 60, 0.2);
+    border-color: #df486f;
+    box-shadow: 0 0 0 3px rgba(223, 72, 111, 0.22);
   }
 }
 
-/* Utilidades compartidas PALVETI v2 */
+/* Utilidades compartidas PALVETI v2 — Vinotinto */
 @layer components {
   .font-editorial {
     font-family: var(--font-display), Georgia, serif;
   }
 
   .app-card {
-    @apply rounded-2xl border border-stone-200/90 bg-[#fffdf9] shadow-atelier atelier-card;
+    @apply rounded-2xl border border-rose-950/10 bg-[#fffdfd] shadow-atelier atelier-card;
   }
 
   .app-input {
-    @apply w-full rounded-xl border border-stone-300/90 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-terracotta-600 focus:outline-none focus:ring-2 focus:ring-terracotta-600/20 atelier-input transition;
+    @apply w-full rounded-xl border border-slate-300/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-vinotinto-700 focus:outline-none focus:ring-2 focus:ring-vinotinto-700/20 atelier-input transition;
   }
 
   .app-label {
-    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-stone-600 dark:text-stone-400;
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600 dark:text-rose-200/75;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gradient-to-r dark:from-terracotta-600 dark:to-amber-600 dark:text-stone-950 dark:font-bold dark:hover:brightness-110;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-vinotinto-900 via-vinotinto-800 to-vinotinto-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-vinotinto-950 hover:via-vinotinto-900 hover:to-vinotinto-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:from-vinotinto-700 dark:via-vinotinto-600 dark:to-rose-600 dark:text-white dark:shadow-neon-wine dark:hover:brightness-110;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300/90 bg-[#fffdf9] px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-terracotta-300 hover:bg-terracotta-50/70 hover:text-terracotta-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-obsidian-border dark:bg-obsidian-card dark:text-stone-200 dark:hover:border-obsidian-amber/50 dark:hover:bg-obsidian-elevated dark:hover:text-white;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-[#fffdfd] px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-vinotinto-300 hover:bg-vinotinto-50/70 hover:text-vinotinto-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-obsidian-border dark:bg-obsidian-card dark:text-rose-100/90 dark:hover:border-vinotinto-500/60 dark:hover:bg-obsidian-elevated dark:hover:text-white;
   }
 
   .btn-danger {
@@ -94,7 +94,7 @@
   }
 }
 
-/* Scrollbar sutil y cálido */
+/* Scrollbar sutil */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -105,12 +105,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 103, 88, 0.3);
+  background: rgba(122, 28, 51, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(180, 74, 45, 0.5);
+  background: rgba(122, 28, 51, 0.55);
 }
 
 /* =====================================================================
@@ -153,12 +153,12 @@
   }
 
   [data-pdf-sheet="true"] .pdf-accent {
-    color: #963922 !important;
+    color: #7a1c33 !important;
   }
 
   [data-pdf-sheet="true"] .pdf-header-bar {
     background-color: #f8fafc !important;
-    border-bottom: 2px solid #963922 !important;
+    border-bottom: 2px solid #7a1c33 !important;
   }
 
   [data-pdf-sheet="true"] thead th {
